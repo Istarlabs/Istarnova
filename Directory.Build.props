@@ -3,10 +3,14 @@
   <!--
     What every Istarnova package shares. One version for all of them: they are released together, so a
     package's dependency on another is always the version it was built and tested with.
+    The version is Nerdbank.GitVersioning's: major.minor from version.json, the third number is the git height.
     A project is a package only when it says so (IsPackable true).
   -->
+  <ItemGroup>
+    <PackageReference Include="Nerdbank.GitVersioning" Version="3.10.94" PrivateAssets="all" />
+  </ItemGroup>
+
   <PropertyGroup>
-    <Version>1.1.0-preview.3</Version>
     <IsPackable>false</IsPackable>
     <Authors>The Istarnova Contributors</Authors>
     <Copyright>Copyright (c) 2023-2026 The Istarnova Contributors</Copyright>
