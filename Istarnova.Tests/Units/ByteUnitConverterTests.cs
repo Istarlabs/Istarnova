@@ -105,6 +105,7 @@ public class ByteUnitConverterTests
     [InlineData("10XB")]
     [InlineData("10 MB extra")]
     [InlineData("-5MB")]
+    [InlineData("8EiB")]
     [InlineData("1000EB")]
     public void TryParse_ShouldFailForInvalidInput(string? input)
     {

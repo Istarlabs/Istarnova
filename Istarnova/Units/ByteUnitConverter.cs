@@ -287,7 +287,8 @@ public readonly struct ByteUnitConverter : IFormattable, IComparable<ByteUnitCon
 
         var totalBytes = value * UnitDictionary[unit];
 
-        if (totalBytes < 0 || !double.IsFinite(totalBytes) || totalBytes > long.MaxValue)
+        // As a double, long.MaxValue is rounded up to 2^63, which no longer fits into a long.
+        if (totalBytes < 0 || !double.IsFinite(totalBytes) || totalBytes >= long.MaxValue)
         {
             return false;
         }
