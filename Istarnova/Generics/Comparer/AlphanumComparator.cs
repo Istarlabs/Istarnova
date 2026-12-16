@@ -8,13 +8,6 @@
 
 #endregion
 
-#region "Usings"
-
-using System.Globalization;
-using System.Numerics;
-
-#endregion
-
 namespace Istarnova.Generics.Comparer;
 
 /// <summary>
@@ -107,19 +100,26 @@ public sealed class AlphanumComparator : IComparer<string>
 
     private static int CompareNumericChunks(ReadOnlySpan<char> chunk1, ReadOnlySpan<char> chunk2)
     {
-        // Convert full-width digits and parse as BigInteger to avoid overflow
-        var normalizedChunk1 = NormalizeNumericChunk(chunk1);
-        var normalizedChunk2 = NormalizeNumericChunk(chunk2);
+        // Without leading zeros the longer number is always the larger one, so nothing has to be parsed
+        var digits1 = chunk1.TrimStart("0\uFF10");
+        var digits2 = chunk2.TrimStart("0\uFF10");
 
-        // Use BigInteger to handle arbitrarily large numbers - solves the TODO!
-        if (BigInteger.TryParse(normalizedChunk1, NumberStyles.None, CultureInfo.InvariantCulture, out var num1) &&
-            BigInteger.TryParse(normalizedChunk2, NumberStyles.None, CultureInfo.InvariantCulture, out var num2))
+        if (digits1.Length != digits2.Length)
         {
-            return num1.CompareTo(num2);
+            return digits1.Length.CompareTo(digits2.Length);
         }
 
-        // Fallback to string comparison if parsing fails
-        return string.Compare(normalizedChunk1, normalizedChunk2, StringComparison.Ordinal);
+        for (var i = 0; i < digits1.Length; i++)
+        {
+            var difference = GetDigitValue(digits1[i]) - GetDigitValue(digits2[i]);
+
+            if (difference != 0)
+            {
+                return difference;
+            }
+        }
+
+        return 0;
     }
 
     private static ReadOnlySpan<char> ExtractChunk(ReadOnlySpan<char> source, ref int marker)
@@ -147,43 +147,15 @@ public sealed class AlphanumComparator : IComparer<string>
         return source[start..marker];
     }
 
+    private static int GetDigitValue(char c) =>
+        IsFullWidthDigit(c) ? c - '\uFF10' : c - '0';
+
     /// <summary>
     ///     Checks if a character is a full-width digit (U+FF10 to U+FF19).
     /// </summary>
     /// <param name="c">Character to check</param>
     /// <returns>True if the character is a full-width digit</returns>
     private static bool IsFullWidthDigit(char c) => c is >= '\uFF10' and <= '\uFF19';
-
-    private static string NormalizeNumericChunk(ReadOnlySpan<char> chunk)
-    {
-        // Check if any full-width digits exist
-        var hasFullWidth = false;
-        foreach (var c in chunk)
-        {
-            if (!IsFullWidthDigit(c))
-            {
-                continue;
-            }
-
-            hasFullWidth = true;
-            break;
-        }
-
-        if (!hasFullWidth)
-        {
-            return chunk.ToString();
-        }
-
-        // Convert full-width digits to regular digits using modern string creation
-        return string.Create(chunk.Length, chunk, static (buffer, source) =>
-        {
-            for (var i = 0; i < source.Length; i++)
-            {
-                var c = source[i];
-                buffer[i] = IsFullWidthDigit(c) ? (char)('0' + (c - '\uFF10')) : c;
-            }
-        });
-    }
 
     #endregion
 }
