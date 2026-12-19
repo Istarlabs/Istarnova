@@ -100,8 +100,9 @@ public static class CollectionExtensions
     {
         #region "Methods"
 
-        public void SortAscending() => list.Sort((a, b) => a.CompareTo(b));
-        public void SortDescending() => list.Sort((a, b) => b.CompareTo(a));
+        // Ascending is the default comparer's order: no delegate between the sort and the comparison.
+        public void SortAscending() => list.Sort();
+        public void SortDescending() => list.Sort(static (a, b) => b.CompareTo(a));
 
         #endregion
     }

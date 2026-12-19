@@ -106,17 +106,27 @@ public static class ArrayExtensions
         public ReadOnlySpan<T> AsReadOnlySpan()
         {
             ArgumentNullException.ThrowIfNull(array);
-            return MemoryMarshal.CreateReadOnlySpan(ref array[0, 0], array.Length);
+
+            // The data reference works for an empty array too, where array[0, 0] would throw.
+            return MemoryMarshal.CreateReadOnlySpan(ref FirstElement(array), array.Length);
         }
 
         /// <summary>
         ///     Creates a flattened view of a 2D array as a span for sequential processing.
         /// </summary>
         /// <returns>A span representing the flattened array</returns>
+        /// <exception cref="ArrayTypeMismatchException">The array is a covariant view (a string[,] seen as object[,]).</exception>
         public Span<T> AsSpan()
         {
             ArgumentNullException.ThrowIfNull(array);
-            return MemoryMarshal.CreateSpan(ref array[0, 0], array.Length);
+
+            // A writable span over a covariant array would let a wrong type in; Span<T> itself refuses that too.
+            if (!typeof(T).IsValueType && array.GetType() != typeof(T[,]))
+            {
+                throw new ArrayTypeMismatchException();
+            }
+
+            return MemoryMarshal.CreateSpan(ref FirstElement(array), array.Length);
         }
 
         #endregion
@@ -216,6 +226,9 @@ public static class ArrayExtensions
 
         return result;
     }
+
+    private static ref T FirstElement<T>(T[,] array)
+        => ref Unsafe.As<byte, T>(ref MemoryMarshal.GetArrayDataReference(array));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static int ValidateAndGetColumnCount<T>(T[][] array)
