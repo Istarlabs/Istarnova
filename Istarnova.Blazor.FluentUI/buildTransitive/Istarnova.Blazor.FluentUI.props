@@ -1,0 +1,12 @@
+<Project>
+
+  <!--
+    The dialog results (FluentDialogResult, FluentDialogResult<T>, FluentDialogMessageDictionary) moved from
+    Istarnova.Blazor.FluentUI.Models into the core's Istarnova.Dialogs, so the Avalonia building blocks use the same
+    types. This global using keeps every application that consumes this package compiling unchanged.
+  -->
+  <ItemGroup>
+    <Using Include="Istarnova.Dialogs" />
+  </ItemGroup>
+
+</Project>

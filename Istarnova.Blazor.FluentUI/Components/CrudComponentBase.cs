@@ -10,6 +10,7 @@
 
 using Istarnova.Blazor.Components;
 using Istarnova.Blazor.FluentUI.Models;
+using Istarnova.Dialogs;
 using Istarnova.Blazor.Logging;
 using Istarnova.EfCore.Repositories;
 using Microsoft.AspNetCore.Components;

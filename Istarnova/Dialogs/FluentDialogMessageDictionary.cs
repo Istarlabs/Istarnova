@@ -10,7 +10,7 @@
 
 using Istarnova.Resources;
 
-namespace Istarnova.Blazor.FluentUI.Models;
+namespace Istarnova.Dialogs;
 
 /// <summary>
 ///     The texts of a create, edit and delete flow for one kind of record, in the current language. Those that name the record

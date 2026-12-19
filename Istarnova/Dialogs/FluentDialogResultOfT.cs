@@ -8,7 +8,7 @@
 
 #endregion
 
-namespace Istarnova.Blazor.FluentUI.Models;
+namespace Istarnova.Dialogs;
 
 /// <summary>
 ///     What a dialog hands back: how it ended, and the record it concerned.
