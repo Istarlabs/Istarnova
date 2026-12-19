@@ -56,4 +56,8 @@
   <data name="MainNavigation" xml:space="preserve">
     <value>Navegación principal</value>
   </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Como el sistema</value>
+    <comment>The first entry of a language list: follow the operating system's language.</comment>
+  </data>
 </root>

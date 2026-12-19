@@ -56,4 +56,8 @@
   <data name="MainNavigation" xml:space="preserve">
     <value>メインナビゲーション</value>
   </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>システムと同じ</value>
+    <comment>The first entry of a language list: follow the operating system's language.</comment>
+  </data>
 </root>

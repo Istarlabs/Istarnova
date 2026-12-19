@@ -12,7 +12,9 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Net;
 using System.Text;
+using Istarnova.Text.RegularExpression;
 
 #endregion
 
@@ -293,6 +295,36 @@ public static class StringExtensions
         /// </summary>
         public string? NullIfWhiteSpace()
             => string.IsNullOrWhiteSpace(text) ? null : text;
+
+        /// <summary>
+        ///     The text of an HTML fragment (a feed's description, a mail body) as plain text: scripts, styles and
+        ///     comments go, a line-ending tag (<c>br</c>, end of <c>p</c>, <c>div</c>, <c>li</c>, ...) becomes a line
+        ///     break, the other tags go, entities are decoded, runs of spaces become one, every line is trimmed.
+        /// </summary>
+        /// <returns>The plain text; empty for null or white space.</returns>
+        public string ToPlainText()
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return string.Empty;
+            }
+
+            var plain = RegularExpressions.RemoveHtmlScriptsRegex().Replace(text, string.Empty);
+            plain = RegularExpressions.RemoveHtmlStylesRegex().Replace(plain, string.Empty);
+            plain = RegularExpressions.RemoveHtmlCommentsRegex().Replace(plain, string.Empty);
+            plain = RegularExpressions.HtmlLineBreakTagRegex().Replace(plain, "\n");
+            plain = WebUtility.HtmlDecode(RegularExpressions.RemoveHtmlTagsRegex().Replace(plain, string.Empty));
+            plain = RegularExpressions.HorizontalWhiteSpaceRunRegex().Replace(plain, " ");
+
+            var lines = plain.Split('\n');
+
+            for (var index = 0; index < lines.Length; index++)
+            {
+                lines[index] = lines[index].Trim();
+            }
+
+            return string.Join('\n', lines).Trim();
+        }
 
         /// <summary>
         ///     Turns the text back to front, by what a reader sees rather than by char: an emoji made of

@@ -110,5 +110,11 @@ namespace Istarnova.Resources {
                 return ResourceManager.GetString("MainNavigation", resourceCulture);
             }
         }
+        
+        internal static string LanguageSystem {
+            get {
+                return ResourceManager.GetString("LanguageSystem", resourceCulture);
+            }
+        }
     }
 }

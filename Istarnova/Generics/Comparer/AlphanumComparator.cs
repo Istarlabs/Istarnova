@@ -34,6 +34,18 @@ public sealed class AlphanumComparator : IComparer<string?>
     #region "Methods"
 
     /// <summary>
+    ///     A comparer that orders items naturally by a text of theirs, also usable as a non-generic
+    ///     <see cref="System.Collections.IComparer" /> (a data grid column's custom sort).
+    /// </summary>
+    /// <param name="keySelector">The text to sort by.</param>
+    public static AlphanumComparator<T> For<T>(Func<T, string?> keySelector)
+    {
+        ArgumentNullException.ThrowIfNull(keySelector);
+
+        return new AlphanumComparator<T>(keySelector);
+    }
+
+    /// <summary>
     ///     Compares two strings alphanumerically.
     /// </summary>
     /// <param name="s1">First string to compare</param>
