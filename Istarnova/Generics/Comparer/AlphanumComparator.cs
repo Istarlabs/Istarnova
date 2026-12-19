@@ -14,7 +14,7 @@ namespace Istarnova.Generics.Comparer;
 ///     Alphanumeric string comparer that handles numbers naturally (e.g., "file10" comes after "file2").
 ///     Based on Dave Koelle's Alphanum algorithm (https://www.davekoelle.com/alphanum.html), span-based.
 /// </summary>
-public sealed class AlphanumComparator : IComparer<string>
+public sealed class AlphanumComparator : IComparer<string?>
 {
     #region "Constants"
 
