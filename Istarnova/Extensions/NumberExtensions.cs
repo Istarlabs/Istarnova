@@ -10,6 +10,7 @@
 
 #region "Usings"
 
+using System.Globalization;
 using System.Numerics;
 
 #endregion
@@ -60,8 +61,12 @@ public static class NumberExtensions
     {
         #region "Methods"
 
+        /// <summary>
+        ///     An amount in the invariant culture's currency format, which writes the generic currency sign: <c>¤1,234.50</c>.
+        /// </summary>
+        [Obsolete("Writes the generic currency sign (¤). Use MoneyTwoDigitLocalized with the code of the currency the amount is in.")]
         public string MoneyTwoDigitFormatted() =>
-            number.ToString("C2", System.Globalization.CultureInfo.InvariantCulture);
+            number.ToString("C2", CultureInfo.InvariantCulture);
 
         /// <summary>
         ///     An amount written the way the reader's culture writes numbers, in the currency the amount
@@ -87,24 +92,32 @@ public static class NumberExtensions
         /// </remarks>
         public string MoneyTwoDigitLocalized(string? currencyCode)
         {
-            var culture = System.Globalization.CultureInfo.CurrentCulture;
+            var culture = CultureInfo.CurrentCulture;
 
             if (string.IsNullOrWhiteSpace(currencyCode))
             {
                 return number.ToString("#,0.00", culture);
             }
 
-            var format = (System.Globalization.NumberFormatInfo)culture.NumberFormat.Clone();
+            var format = (NumberFormatInfo)culture.NumberFormat.Clone();
             format.CurrencySymbol = currencyCode.Trim().ToUpperInvariant();
 
             return number.ToString("C2", format);
         }
 
+        /// <summary>
+        ///     The number as a machine reads it back: invariant culture, no grouping, every digit it has.
+        /// </summary>
         public string ToInvariantFloatingPointString() =>
-            number.ToString(null, System.Globalization.CultureInfo.InvariantCulture);
+            number.ToString(null, CultureInfo.InvariantCulture);
 
-        public string TwoDigitFormatted() =>
-            number.ToString("#,0.00", System.Globalization.CultureInfo.InvariantCulture);
+        /// <summary>
+        ///     The number with two decimals and grouping, written for the reader: <c>1,234.50</c> in English,
+        ///     <c>1.234,50</c> in German.
+        /// </summary>
+        /// <param name="provider">The culture to write in; the current culture when null.</param>
+        public string TwoDigitFormatted(IFormatProvider? provider = null) =>
+            number.ToString("#,0.00", provider ?? CultureInfo.CurrentCulture);
 
         #endregion
     }
@@ -152,6 +165,10 @@ public static class NumberExtensions
     {
         #region "Methods"
 
+        /// <summary>
+        ///     Despite its name, whether the number equals the parsed value: the "range" runs from that value to itself.
+        /// </summary>
+        [Obsolete("Compares for equality, not a range. Use == after parsing, or IsBetween(min, max) for a range.")]
         public bool IsInRange(string strVal, IFormatProvider? formatProvider = null)
         {
             var num = TNumber.Parse(strVal, formatProvider);
@@ -180,9 +197,18 @@ public static class NumberExtensions
     {
         #region "Methods"
 
-        public string ToPercentageFormatted() => number % TNumber.One == TNumber.Zero
-            ? number.ToString("N0", null) + '%'
-            : number.ToString("#,0.00", null) + '%';
+        /// <summary>
+        ///     A number that is a percentage already (<c>12.5</c> for 12.5 %) in the culture's percent pattern: <c>12.50%</c>
+        ///     in English, <c>12,50 %</c> in German; a whole number without decimals.
+        /// </summary>
+        /// <param name="provider">The culture to write in; the current culture when null.</param>
+        public string ToPercentageFormatted(IFormatProvider? provider = null)
+        {
+            // "P" multiplies by 100 and places the sign where the culture puts it; the value is a percentage already.
+            var fraction = number / TNumber.CreateChecked(100);
+
+            return fraction.ToString(number % TNumber.One == TNumber.Zero ? "P0" : "P2", provider ?? CultureInfo.CurrentCulture);
+        }
 
         #endregion
     }

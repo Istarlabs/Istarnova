@@ -298,11 +298,19 @@ public static class DateTimeExtensions
     {
         #region "Methods"
 
-        public string AsMonthNameString()
-            => CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month);
+        /// <summary>
+        ///     The month's full name, e.g. <c>March</c> / <c>März</c>.
+        /// </summary>
+        /// <param name="provider">The culture to name it in; the current culture when null.</param>
+        public string AsMonthNameString(IFormatProvider? provider = null)
+            => DateTimeFormatInfo.GetInstance(provider ?? CultureInfo.CurrentCulture).GetMonthName(month);
 
-        public string AsShortMonthString()
-            => CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedMonthName(month);
+        /// <summary>
+        ///     The month's abbreviated name, e.g. <c>Mar</c> / <c>Mär</c>.
+        /// </summary>
+        /// <param name="provider">The culture to name it in; the current culture when null.</param>
+        public string AsShortMonthString(IFormatProvider? provider = null)
+            => DateTimeFormatInfo.GetInstance(provider ?? CultureInfo.CurrentCulture).GetAbbreviatedMonthName(month);
 
         #endregion
     }
@@ -311,8 +319,21 @@ public static class DateTimeExtensions
         => DateTimeFormatInfo.GetInstance(provider ?? CultureInfo.CurrentCulture).MonthDayPattern
             .Replace("MMMM", "MMM", StringComparison.Ordinal);
 
-    public static List<string> GetNamedMonths() =>
-        [.. Enumerable.Range(1, 12).Select(x => x.AsMonthNameString())];
+    /// <summary>
+    ///     The twelve month names, January first.
+    /// </summary>
+    /// <param name="provider">The culture to name them in; the current culture when null.</param>
+    public static List<string> GetNamedMonths(IFormatProvider? provider = null)
+    {
+        var names = new List<string>(12);
+
+        for (var month = 1; month <= 12; month++)
+        {
+            names.Add(month.AsMonthNameString(provider));
+        }
+
+        return names;
+    }
 
     public static int ToYearMonthString(int year, int month) => year * 100 + month;
 

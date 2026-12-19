@@ -12,6 +12,7 @@
 
 using System.Globalization;
 using Istarnova.Filtering;
+using Istarnova.Tests.BlazorFluentUI;
 using Microsoft.EntityFrameworkCore;
 
 #endregion
@@ -130,6 +131,18 @@ public class FilterQueryTests
         var kept = set.Apply([new Wrapper(null), new Wrapper(new("Hannover"))], [property]);
 
         kept.Should().ContainSingle().Which.Address.Should().BeNull();
+    }
+
+    [Fact]
+    public void ApplyTo_ShouldLowerTheSearchTextInvariantly_WhenTheCultureIsTurkish()
+    {
+        // Under tr-TR "I".ToLower() is the dotless "ı", which "info" does not contain.
+        using var culture = new CultureScope("tr-TR");
+        Row[] rows = [new(1, "info", 1, null, null, null)];
+
+        var kept = Single("Name", FilterOperator.Contains, "INFO", null).ApplyTo(rows.AsQueryable(), Properties);
+
+        kept.Should().ContainSingle();
     }
 
     [Theory]

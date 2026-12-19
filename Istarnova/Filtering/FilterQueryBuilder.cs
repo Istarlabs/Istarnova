@@ -89,7 +89,8 @@ internal static class FilterQueryBuilder
     {
         var isNull = Expression.Equal(member, Expression.Constant(null, typeof(string)));
         var lowered = Expression.Call(member, ToLower);
-        var needle = Captured(rule.Text?.ToLower());
+        // The needle is a constant, never translated to SQL: lowering it by the invariant culture keeps "I" an "i" under tr-TR.
+        var needle = Captured(rule.Text?.ToLowerInvariant());
 
         return rule.Operator switch
         {
