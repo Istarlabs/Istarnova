@@ -22,7 +22,7 @@ on PostgreSQL. English documentation, code and comments.
 - `Istarnova.AspNetCore/` - Service defaults, security headers, trusted proxies, rate limiting, cultures, NLog setup
 - `Istarnova.Avalonia/` - Avalonia 12 desktop building blocks mirroring `Istarnova.Blazor.FluentUI` (same names, same flow): `IDialogService`,
   `DialogViewModelBase<T>`, `FormDialogBody`, `Form…Field`s, the form builder, `LocalizedDataGrid` with `GridLayoutMemory`, `DataFilter`,
-  `FileDropZone`, `FontAwesomeIcon`/`IconLabel` (Font Awesome Free 6 solid shipped, OFL), `AboutView`/`AboutData`, `UseWaylandOnly()`,
+  `FileDropZone`, `FontAwesomeIcon`/`IconLabel` (Font Awesome Free 6 solid shipped, OFL), `AboutView`/`AboutData`, `SvgBitmap` (SVG via Svg.Skia 5.1.1, pinned to Avalonia 12.2.x SkiaSharp 3.119), `UseWaylandOnly()`,
   `AddIstarnovaAvalonia()`. Controls are built in C#, no XAML in the package; EventIds 6050–6079.
   Tests run headless (`Istarnova.Tests/Avalonia/HeadlessSession`, own helper: `Avalonia.Headless.XUnit` lags behind xunit.v3 4)
 - `Istarnova.Avalonia.EfCore/` - `CrudViewModelBase`, `CrudDialogViewModel(Long)`, `CrudDialogViewModelBase` (the counterparts of `CrudComponentBase`

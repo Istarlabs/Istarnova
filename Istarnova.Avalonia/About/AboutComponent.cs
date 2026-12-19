@@ -39,6 +39,7 @@ public sealed record AboutComponent(string Name, string? Version, string Licence
         Of("Istarnova", typeof(AboutComponent).Assembly, "GPL-3.0-or-later", "https://github.com/Istarlabs/Istarnova"),
         Of("Avalonia", typeof(Application).Assembly, "MIT", "https://avaloniaui.net"),
         Of("CommunityToolkit.Mvvm", typeof(ObservableObject).Assembly, "MIT", "https://github.com/CommunityToolkit/dotnet"),
+        Of("Svg.Skia", typeof(Svg.Skia.SKSvg).Assembly, "MIT", "https://github.com/wieslawsoltes/Svg.Skia"),
         new(".NET", Environment.Version.ToString(3), "MIT", "https://dotnet.microsoft.com"),
         new("Font Awesome Free", "6", "CC BY 4.0 / SIL OFL 1.1", "https://fontawesome.com")
     ];
