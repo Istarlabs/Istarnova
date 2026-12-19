@@ -8,14 +8,17 @@
 
 #endregion
 
+using NetEscapades.EnumGenerators;
+
 namespace Istarnova.Blazor.FluentUI.Models;
 
 /// <summary>
-///     What a grid row's action button asks for.
+///     What a grid row's action button asks for (the Avalonia view models offer commands instead).
 /// </summary>
+[EnumExtensions]
 public enum FluentGridAction
 {
-    Add,
-    Edit,
-    Delete,
+    Add = 0,
+    Edit = 1,
+    Delete = 2
 }
