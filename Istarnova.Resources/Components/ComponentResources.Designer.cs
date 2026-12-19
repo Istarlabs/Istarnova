@@ -116,5 +116,41 @@ namespace Istarnova.Resources {
                 return ResourceManager.GetString("LanguageSystem", resourceCulture);
             }
         }
+        
+        internal static string FormPasswordKeepHint {
+            get {
+                return ResourceManager.GetString("FormPasswordKeepHint", resourceCulture);
+            }
+        }
+        
+        internal static string GridColumns {
+            get {
+                return ResourceManager.GetString("GridColumns", resourceCulture);
+            }
+        }
+        
+        internal static string KeyCtrl {
+            get {
+                return ResourceManager.GetString("KeyCtrl", resourceCulture);
+            }
+        }
+        
+        internal static string KeyShift {
+            get {
+                return ResourceManager.GetString("KeyShift", resourceCulture);
+            }
+        }
+        
+        internal static string KeyAlt {
+            get {
+                return ResourceManager.GetString("KeyAlt", resourceCulture);
+            }
+        }
+        
+        internal static string KeyMeta {
+            get {
+                return ResourceManager.GetString("KeyMeta", resourceCulture);
+            }
+        }
     }
 }

@@ -36,4 +36,4 @@ public sealed record FilterProperty<TItem>(
     string Title,
     FilterKind Kind,
     Func<TItem, object?> Value,
-    LambdaExpression? Selector = null);
+    LambdaExpression? Selector = null) : IFilterProperty;

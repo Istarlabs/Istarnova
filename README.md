@@ -16,6 +16,7 @@ All of them share one version and are released together.
 | `Istarnova.AspNetCore` | Service defaults, security headers, trusted proxies, rate limiting, cultures, NLog | OpenTelemetry, NLog |
 | `Istarnova.Blazor` | Per-circuit state, the circuit handler, `UserFacingError`, `ComponentLogger` | `Istarnova.EfCore` |
 | `Istarnova.Blazor.FluentUI` | Localized grids, page frame, navigation, error boundary, dialog and CRUD bases | `Istarnova.Blazor`, FluentUI Blazor 5 |
+| `Istarnova.Avalonia` | The same for Avalonia 12 desktop apps: dialog service and bodies, form fields and builder, localized data grid with remembered layout, filters, Wayland start-up | Avalonia 12, Avalonia DataGrid, CommunityToolkit.Mvvm |
 
 ```bash
 dotnet add package Istarnova
