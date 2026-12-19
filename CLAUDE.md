@@ -181,7 +181,7 @@ applications; a change to a building block that changes how it is used is a chan
 ## Testing Standards
 
 ### Framework Setup
-- **xUnit** with `FluentAssertions` for assertions
+- **xunit.v3** on Microsoft.Testing.Platform (`global.json`), `FluentAssertions` for assertions
 - **Moq** available for mocking
 - Global usings: `Xunit` and `FluentAssertions` in `.csproj`
 
@@ -219,7 +219,7 @@ Versions live in the `.csproj` files; `python3 Scripts/dotnet.py packages` lists
 - **Microsoft.CodeAnalysis.Analyzers** - Analyzer rules
 
 ### Test Dependencies
-- **xunit**, **FluentAssertions**, **Moq**, **coverlet.collector**, **bunit**, **Microsoft.AspNetCore.TestHost**, **Npgsql.EntityFrameworkCore.PostgreSQL**
+- **xunit.v3**, **FluentAssertions**, **Moq**, **bunit**, **Microsoft.AspNetCore.TestHost**, **Npgsql.EntityFrameworkCore.PostgreSQL**
 
 ### Building-block Dependencies
 - **Microsoft.FluentUI.AspNetCore.Components** (and `.Icons`) - the components; **Microsoft.Extensions.Http.Resilience**,
