@@ -168,6 +168,27 @@ public readonly struct ByteUnitConverter : IFormattable, IComparable<ByteUnitCon
         return $"{formattedValue} {Units[unit]}";
     }
 
+    /// <summary>
+    ///     The size in the largest unit it fills, with at most two decimals and none for bytes: <c>8.6 GiB</c>,
+    ///     <c>1023 B</c>. What a list or a status bar shows.
+    /// </summary>
+    /// <param name="useBinaryUnits">KiB, MiB, ... instead of kB, MB, ...</param>
+    /// <param name="formatProvider">The culture of the number; the current one when <see langword="null" />.</param>
+    public string ToDisplayString(bool useBinaryUnits = false, IFormatProvider? formatProvider = null)
+    {
+        var unit = GetBestUnit(useBinaryUnits);
+
+        return Format(TotalBytes, unit, unit == ByteUnitSizeType.Byte ? "0" : "0.##", formatProvider);
+    }
+
+    /// <summary>
+    ///     A transfer rate, the size taken as bytes per second: <c>1.5 MiB/s</c>.
+    /// </summary>
+    /// <param name="useBinaryUnits">KiB/s, MiB/s, ... instead of kB/s, MB/s, ...</param>
+    /// <param name="formatProvider">The culture of the number; the current one when <see langword="null" />.</param>
+    public string ToSpeedString(bool useBinaryUnits = false, IFormatProvider? formatProvider = null)
+        => ToDisplayString(useBinaryUnits, formatProvider) + "/s";
+
     public override string ToString() => ToString("F2", CultureInfo.CurrentCulture);
 
     public string ToString(ByteUnitSizeType unit) => Format(TotalBytes, unit, "F2", CultureInfo.CurrentCulture);

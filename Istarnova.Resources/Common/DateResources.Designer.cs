@@ -68,5 +68,23 @@ namespace Istarnova.Resources {
                 return ResourceManager.GetString("TimeSpanPlural", resourceCulture);
             }
         }
+        
+        public static string DurationDaysHours {
+            get {
+                return ResourceManager.GetString("DurationDaysHours", resourceCulture);
+            }
+        }
+        
+        public static string DurationHoursMinutes {
+            get {
+                return ResourceManager.GetString("DurationHoursMinutes", resourceCulture);
+            }
+        }
+        
+        public static string DurationMinutesSeconds {
+            get {
+                return ResourceManager.GetString("DurationMinutesSeconds", resourceCulture);
+            }
+        }
     }
 }

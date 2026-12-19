@@ -35,4 +35,16 @@
   <data name="TimeSpanPlural" xml:space="preserve">
     <value>s</value>
   </data>
+  <data name="DurationDaysHours" xml:space="preserve">
+    <value>{0} j {1} h</value>
+    <comment>A duration of a day or more, shortened. {0} = days, {1} = hours.</comment>
+  </data>
+  <data name="DurationHoursMinutes" xml:space="preserve">
+    <value>{0} h {1} min</value>
+    <comment>A duration of an hour or more, shortened. {0} = hours, {1} = minutes.</comment>
+  </data>
+  <data name="DurationMinutesSeconds" xml:space="preserve">
+    <value>{0} min {1} s</value>
+    <comment>A duration below an hour, shortened. {0} = minutes, {1} = seconds.</comment>
+  </data>
 </root>

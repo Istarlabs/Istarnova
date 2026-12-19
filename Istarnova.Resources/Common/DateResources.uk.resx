@@ -35,4 +35,16 @@
   <data name="TimeSpanPlural" xml:space="preserve">
     <value>і</value>
   </data>
+  <data name="DurationDaysHours" xml:space="preserve">
+    <value>{0} д {1} год</value>
+    <comment>A duration of a day or more, shortened. {0} = days, {1} = hours.</comment>
+  </data>
+  <data name="DurationHoursMinutes" xml:space="preserve">
+    <value>{0} год {1} хв</value>
+    <comment>A duration of an hour or more, shortened. {0} = hours, {1} = minutes.</comment>
+  </data>
+  <data name="DurationMinutesSeconds" xml:space="preserve">
+    <value>{0} хв {1} с</value>
+    <comment>A duration below an hour, shortened. {0} = minutes, {1} = seconds.</comment>
+  </data>
 </root>
