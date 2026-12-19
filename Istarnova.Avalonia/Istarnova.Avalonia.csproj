@@ -11,6 +11,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Font Awesome Free 6 (solid), SIL OFL 1.1; its licence travels with it. -->
+    <AvaloniaResource Include="Assets/Fonts/fa-solid-900.ttf" />
+    <None Include="Assets/Fonts/FontAwesome-LICENSE.txt" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Istarnova.Tests" />
     <InternalsVisibleTo Include="Istarnova.Avalonia.EfCore" />
     <Using Include="Istarnova.Resources" />

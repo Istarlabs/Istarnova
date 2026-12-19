@@ -88,4 +88,33 @@
     <value>検索…</value>
     <comment>Placeholder of a grid's search box</comment>
   </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>{0} について</value>
+    <comment>Title of the About page. {0} = application name</comment>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>バージョン {0}</value>
+    <comment>{0} = version number</comment>
+  </data>
+  <data name="AboutCommit" xml:space="preserve">
+    <value>ビルド {0}</value>
+    <comment>Link to the commit the build came from. {0} = short commit hash</comment>
+  </data>
+  <data name="AboutCopyrightNotice" xml:space="preserve">
+    <value>Copyright © {0} {1}</value>
+    <comment>{0} = year or year range, {1} = copyright holder</comment>
+  </data>
+  <data name="AboutLicence" xml:space="preserve">
+    <value>{0} の下でライセンスされています。</value>
+    <comment>{0} = licence name, e.g. MIT License</comment>
+  </data>
+  <data name="AboutRepository" xml:space="preserve">
+    <value>ソースコード</value>
+  </data>
+  <data name="AboutLicenceFull" xml:space="preserve">
+    <value>ライセンス全文</value>
+  </data>
+  <data name="AboutLibraries" xml:space="preserve">
+    <value>使用しているライブラリ</value>
+  </data>
 </root>

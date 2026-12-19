@@ -158,5 +158,53 @@ namespace Istarnova.Resources {
                 return ResourceManager.GetString("SearchPlaceholder", resourceCulture);
             }
         }
+        
+        internal static string AboutTitle {
+            get {
+                return ResourceManager.GetString("AboutTitle", resourceCulture);
+            }
+        }
+        
+        internal static string AboutVersion {
+            get {
+                return ResourceManager.GetString("AboutVersion", resourceCulture);
+            }
+        }
+        
+        internal static string AboutCommit {
+            get {
+                return ResourceManager.GetString("AboutCommit", resourceCulture);
+            }
+        }
+        
+        internal static string AboutCopyrightNotice {
+            get {
+                return ResourceManager.GetString("AboutCopyrightNotice", resourceCulture);
+            }
+        }
+        
+        internal static string AboutLicence {
+            get {
+                return ResourceManager.GetString("AboutLicence", resourceCulture);
+            }
+        }
+        
+        internal static string AboutRepository {
+            get {
+                return ResourceManager.GetString("AboutRepository", resourceCulture);
+            }
+        }
+        
+        internal static string AboutLicenceFull {
+            get {
+                return ResourceManager.GetString("AboutLicenceFull", resourceCulture);
+            }
+        }
+        
+        internal static string AboutLibraries {
+            get {
+                return ResourceManager.GetString("AboutLibraries", resourceCulture);
+            }
+        }
     }
 }

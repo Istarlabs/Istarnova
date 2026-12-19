@@ -88,4 +88,33 @@
     <value>Rechercher…</value>
     <comment>Placeholder of a grid's search box</comment>
   </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>À propos de {0}</value>
+    <comment>Title of the About page. {0} = application name</comment>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>Version {0}</value>
+    <comment>{0} = version number</comment>
+  </data>
+  <data name="AboutCommit" xml:space="preserve">
+    <value>Build {0}</value>
+    <comment>Link to the commit the build came from. {0} = short commit hash</comment>
+  </data>
+  <data name="AboutCopyrightNotice" xml:space="preserve">
+    <value>Copyright © {0} {1}</value>
+    <comment>{0} = year or year range, {1} = copyright holder</comment>
+  </data>
+  <data name="AboutLicence" xml:space="preserve">
+    <value>Distribué sous licence {0}.</value>
+    <comment>{0} = licence name, e.g. MIT License</comment>
+  </data>
+  <data name="AboutRepository" xml:space="preserve">
+    <value>Code source</value>
+  </data>
+  <data name="AboutLicenceFull" xml:space="preserve">
+    <value>Texte complet de la licence</value>
+  </data>
+  <data name="AboutLibraries" xml:space="preserve">
+    <value>Bibliothèques utilisées</value>
+  </data>
 </root>
