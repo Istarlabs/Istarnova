@@ -106,6 +106,20 @@ public class DateTimeExtensionsTests
         result.Should().Be(CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month));
     }
 
+    [Theory]
+    [InlineData("de-DE", 3, "März", "Mär")]
+    [InlineData("en-US", 3, "March", "Mar")]
+    public void AsMonthNameString_ShouldNameTheMonthInTheGivenCulture(string cultureName, int month, string full, string abbreviated)
+    {
+        // Arrange
+        var culture = new CultureInfo(cultureName);
+
+        // Act & Assert
+        month.AsMonthNameString(culture).Should().Be(full);
+        month.AsShortMonthString(culture).Should().Be(abbreviated);
+        DateTimeExtensions.GetNamedMonths(culture)[month - 1].Should().Be(full);
+    }
+
     [Fact]
     public void GetNamedMonths_ShouldReturnTwelveMonths()
     {

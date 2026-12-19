@@ -81,6 +81,14 @@ Every .cs file must use this region-based header:
 - Use `NetEscapades.EnumGenerators` for enum extensions (see `CsvSeparator`, `MimeFileType`)
 - Use current C# features like collection expressions, primary constructors, and extension syntax
 
+### Culture
+- A helper that writes text **for a reader** uses the current culture and takes `IFormatProvider? provider = null`
+  (`TwoDigitFormatted`, `ToPercentageFormatted`, `AsMonthNameString`, `ByteUnitConverter.ToString`).
+- Text **for a machine** (files, URLs, configuration) uses the invariant culture and says so in its name
+  (`ToInvariantFloatingPointString`, `TryParseInvariant`).
+- Never append a sign by hand (`+ '%'`): the culture decides where it goes and whether a space comes first.
+- Case-insensitive comparison of a constant: `ToLowerInvariant()` or an ordinal-ignore-case compare, never `ToLower()`.
+
 ### Language Requirements
 - **Code**: Must be in English (class names, method names, variables)
 - **Comments**: Must be in English (inline comments, XML documentation)

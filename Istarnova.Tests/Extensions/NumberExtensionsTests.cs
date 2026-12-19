@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using Istarnova.Extensions;
+using Istarnova.Tests.BlazorFluentUI;
 
 namespace Istarnova.Tests.Extensions;
 
@@ -116,30 +117,70 @@ public class NumberExtensionsTests
     [InlineData(0, "0.00")]
     [InlineData(-45.7, "-45.70")]
     [InlineData(1000.1234, "1,000.12")]
-    public void TwoDigitFormatted_ShouldFormatCorrectly(double input, string expected)
+    public void TwoDigitFormatted_ShouldFormatCorrectly_WhenGivenTheInvariantCulture(double input, string expected)
     {
         // Act
-        var result = input.TwoDigitFormatted();
+        var result = input.TwoDigitFormatted(CultureInfo.InvariantCulture);
 
         // Assert
         result.Should().Be(expected);
     }
 
-    [Theory]
-    [InlineData(123.456)]
-    [InlineData(0)]
-    [InlineData(-45.7)]
-    [InlineData(1000.1234)]
-    public void MoneyTwoDigitFormatted_ShouldFormatAsCurrency(double input)
+    [Fact]
+    public void TwoDigitFormatted_ShouldWriteForTheReader_WhenNoCultureIsGiven()
     {
+        // Arrange
+        using var culture = new CultureScope("de-DE");
+
         // Act
-        var result = input.MoneyTwoDigitFormatted();
+        var result = 1234.5.TwoDigitFormatted();
 
         // Assert
-        result.Should().NotBeNullOrEmpty();
-        result.Should().Contain("."); // Should contain decimal point
-        // Don't test exact currency format since it depends on system culture
+        result.Should().Be("1.234,50");
     }
+
+    [Theory]
+    [InlineData("en-US", 12.5, "12.50%")]
+    [InlineData("en-US", 40.0, "40%")]
+    [InlineData("de-DE", 12.5, "12,50 %")]
+    [InlineData("de-DE", 1234.0, "1.234 %")]
+    [InlineData("fr-FR", 12.5, "12,50 %")]
+    public void ToPercentageFormatted_ShouldUseTheCulturesPercentPattern(string cultureName, double input, string expected)
+    {
+        // Act
+        var result = input.ToPercentageFormatted(new CultureInfo(cultureName));
+
+        // Assert - French puts a narrow no-break space before the sign; compare without caring which space.
+        result.Replace('\u202F', ' ').Replace('\u00A0', ' ').Should().Be(expected);
+    }
+
+    [Fact]
+    public void ToPercentageFormatted_ShouldFollowTheCurrentCulture_WhenNoneIsGiven()
+    {
+        // Arrange
+        using var culture = new CultureScope("de-DE");
+
+        // Act
+        var result = 7.25m.ToPercentageFormatted();
+
+        // Assert
+        result.Replace('\u00A0', ' ').Should().Be("7,25 %");
+    }
+
+#pragma warning disable CS0618 // The obsolete helper keeps working until it is removed.
+    [Fact]
+    public void MoneyTwoDigitFormatted_ShouldStayInvariant_WhileItExists()
+    {
+        // Arrange
+        using var culture = new CultureScope("de-DE");
+
+        // Act
+        var result = 1234.5.MoneyTwoDigitFormatted();
+
+        // Assert
+        result.Should().Be("¤1,234.50");
+    }
+#pragma warning restore CS0618
 
     [Theory]
     [InlineData(123.456, "123.456")]
