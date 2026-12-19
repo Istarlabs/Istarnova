@@ -13,7 +13,9 @@
 using System.Linq.Expressions;
 using System.Numerics;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using Istarnova.Extensions;
+using Istarnova.Generics.Comparer;
 
 #endregion
 
@@ -103,6 +105,118 @@ public static class CollectionExtensions
         // Ascending is the default comparer's order: no delegate between the sort and the comparison.
         public void SortAscending() => list.Sort();
         public void SortDescending() => list.Sort(static (a, b) => b.CompareTo(a));
+
+        #endregion
+    }
+
+    extension(IEnumerable<string> source)
+    {
+        #region "Methods"
+
+        /// <summary>
+        ///     The strings in natural order: "Episode 2" before "Episode 10" (<see cref="AlphanumComparator" />).
+        /// </summary>
+        public IOrderedEnumerable<string> OrderAlphanumeric() => source.Order(AlphanumComparator.Instance);
+
+        /// <summary>
+        ///     The strings in reverse natural order: "Episode 10" before "Episode 2".
+        /// </summary>
+        public IOrderedEnumerable<string> OrderAlphanumericDescending() => source.OrderDescending(AlphanumComparator.Instance);
+
+        #endregion
+    }
+
+    extension<T>(IEnumerable<T> source)
+    {
+        #region "Methods"
+
+        /// <summary>
+        ///     The items in the natural order of a text key: "Episode 2" before "Episode 10".
+        /// </summary>
+        /// <param name="keySelector">The text to sort by.</param>
+        public IOrderedEnumerable<T> OrderAlphanumericBy(Func<T, string?> keySelector)
+            => source.OrderBy(keySelector, AlphanumComparator.Instance);
+
+        /// <summary>
+        ///     The items in the reverse natural order of a text key.
+        /// </summary>
+        /// <param name="keySelector">The text to sort by.</param>
+        public IOrderedEnumerable<T> OrderAlphanumericByDescending(Func<T, string?> keySelector)
+            => source.OrderByDescending(keySelector, AlphanumComparator.Instance);
+
+        #endregion
+    }
+
+    extension<T>(IOrderedEnumerable<T> source)
+    {
+        #region "Methods"
+
+        /// <summary>
+        ///     Breaks ties of an earlier order by the natural order of a text key.
+        /// </summary>
+        /// <param name="keySelector">The text to sort by.</param>
+        public IOrderedEnumerable<T> ThenAlphanumericBy(Func<T, string?> keySelector)
+            => source.ThenBy(keySelector, AlphanumComparator.Instance);
+
+        #endregion
+    }
+
+    extension(List<string> list)
+    {
+        #region "Methods"
+
+        /// <summary>
+        ///     Sorts the list in place in natural order, without LINQ's buffers.
+        /// </summary>
+        public void SortAlphanumeric() => list.Sort(AlphanumComparator.Instance);
+
+        #endregion
+    }
+
+    extension<T>(List<T> list)
+    {
+        #region "Methods"
+
+        /// <summary>
+        ///     Sorts the list in place by the natural order of a text key, without LINQ's buffers.
+        /// </summary>
+        /// <param name="keySelector">The text to sort by; read twice per comparison, so keep it cheap (a property).</param>
+        public void SortAlphanumericBy(Func<T, string?> keySelector)
+        {
+            ArgumentNullException.ThrowIfNull(keySelector);
+
+            CollectionsMarshal.AsSpan(list).SortAlphanumericBy(keySelector);
+        }
+
+        #endregion
+    }
+
+    extension(Span<string> span)
+    {
+        #region "Methods"
+
+        /// <summary>
+        ///     Sorts the strings in place in natural order; works on an array as well.
+        /// </summary>
+        public void SortAlphanumeric() => span.Sort(AlphanumComparator.Instance);
+
+        #endregion
+    }
+
+    extension<T>(Span<T> span)
+    {
+        #region "Methods"
+
+        /// <summary>
+        ///     Sorts the items in place by the natural order of a text key; works on an array as well.
+        /// </summary>
+        /// <param name="keySelector">The text to sort by; read twice per comparison, so keep it cheap (a property).</param>
+        public void SortAlphanumericBy(Func<T, string?> keySelector)
+        {
+            ArgumentNullException.ThrowIfNull(keySelector);
+
+            span.Sort((left, right) => AlphanumComparator.Instance.Compare(keySelector(left), keySelector(right)));
+        }
 
         #endregion
     }
