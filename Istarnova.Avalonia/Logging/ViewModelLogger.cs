@@ -36,5 +36,17 @@ public static partial class ViewModelLogger
     [LoggerMessage(EventId = 6051, Level = LogLevel.Warning, Message = "Could not save the layout of grid {gridKey}")]
     public static partial void LogGridLayoutNotSaved(this ILogger logger, Exception exception, string gridKey);
 
+    /// <summary>
+    ///     A repository list could not load; the grid shows the error instead of rows.
+    /// </summary>
+    [LoggerMessage(EventId = 6052, Level = LogLevel.Error, Message = "Could not load the list of {entityName}")]
+    public static partial void LogListLoadFailed(this ILogger logger, Exception exception, string entityName);
+
+    /// <summary>
+    ///     A record follows neither the {TypeName}Id nor the Id convention, so it cannot be edited or deleted by key.
+    /// </summary>
+    [LoggerMessage(EventId = 6053, Level = LogLevel.Warning, Message = "The key of {entityName} could not be read")]
+    public static partial void LogEntityKeyUnreadable(this ILogger logger, string entityName);
+
     #endregion
 }

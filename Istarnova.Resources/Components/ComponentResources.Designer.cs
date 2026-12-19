@@ -152,5 +152,11 @@ namespace Istarnova.Resources {
                 return ResourceManager.GetString("KeyMeta", resourceCulture);
             }
         }
+        
+        internal static string SearchPlaceholder {
+            get {
+                return ResourceManager.GetString("SearchPlaceholder", resourceCulture);
+            }
+        }
     }
 }

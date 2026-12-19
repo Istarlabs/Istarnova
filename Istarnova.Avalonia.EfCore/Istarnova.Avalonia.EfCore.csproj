@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <PackageId>Istarnova.Avalonia.EfCore</PackageId>
+    <Description>The Istarnova.Avalonia building blocks over Istarnova.EfCore repositories, mirroring the CRUD flow of Istarnova.Blazor.FluentUI: create, edit and delete through dialogs, and a searchable data grid over a repository query.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Istarnova.Tests" />
+    <Using Include="Istarnova.Resources" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The resources ship inside the Istarnova package: not a package dependency of their own. -->
+    <ProjectReference Include="..\Istarnova.Resources\Istarnova.Resources.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\Istarnova.Avalonia\Istarnova.Avalonia.csproj" />
+    <ProjectReference Include="..\Istarnova.EfCore\Istarnova.EfCore.csproj" />
+  </ItemGroup>
+
+</Project>

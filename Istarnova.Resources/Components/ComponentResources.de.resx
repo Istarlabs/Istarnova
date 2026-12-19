@@ -84,4 +84,8 @@
     <value>Meta</value>
     <comment>The Meta (Super, Windows) key in a keyboard shortcut, as KDE names it in the language.</comment>
   </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Suchen…</value>
+    <comment>Placeholder of a grid's search box</comment>
+  </data>
 </root>
