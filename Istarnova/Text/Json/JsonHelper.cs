@@ -11,6 +11,7 @@
 #region "Usings"
 
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -89,18 +90,23 @@ public static class JsonHelper
                 return;
             }
 
-            var pathSegments = propertyPath.Split('.');
+            var path = propertyPath.AsSpan();
+            var lastDot = path.LastIndexOf('.');
             var currentNode = node;
 
-            foreach (var segment in pathSegments)
+            // Every segment but the last names an object to walk into, made where it is missing.
+            if (lastDot >= 0)
             {
-                currentNode![segment] ??= new JsonObject();
+                var parents = path[..lastDot];
 
-                currentNode = currentNode?[segment];
+                foreach (var range in parents.Split('.'))
+                {
+                    var name = parents[range].ToString();
+                    currentNode = currentNode[name] ??= new JsonObject();
+                }
             }
 
-            var lastSegment = pathSegments[^1];
-            currentNode![lastSegment] = JsonValue.Create(value);
+            currentNode[path[(lastDot + 1)..].ToString()] = JsonValue.Create(value);
         }
 
         public bool TryGetPropertyValue<T>(string propertyPath, out T? value)
@@ -151,9 +157,10 @@ public static class JsonHelper
             return default;
         }
 
+        // The element must outlive the document it came from, which goes back to the pool here.
         using var doc = JsonDocument.Parse(json);
 
-        return doc.RootElement;
+        return doc.RootElement.Clone();
     }
 
     public static JsonNode? DeserializeAsJsonNode([StringSyntax(StringSyntaxAttribute.Json)] string? json) =>
@@ -307,14 +314,19 @@ public static class JsonHelper
 
         try
         {
-            return TryDeserialize(File.ReadAllText(path), out result, typeInfo);
+            // Read the UTF-8 bytes as they are, without decoding the whole file into a string first.
+            using var stream = File.OpenRead(path);
+
+            result = typeInfo is { }
+                ? JsonSerializer.Deserialize(stream, typeInfo)
+                : JsonSerializer.Deserialize<T>(stream, JsonSerializerOptions.Default);
+
+            return result is { };
         }
-        catch (IOException)
+        catch // as TryDeserialize: an unreadable file and an unexpected shape both answer false
         {
-            return false;
-        }
-        catch (UnauthorizedAccessException)
-        {
+            result = default;
+
             return false;
         }
     }
@@ -353,26 +365,28 @@ public static class JsonHelper
     private static JsonNode? NavigateToProperty(JsonNode? node, string propertyPath)
     {
         var currentNode = node;
+        var path = propertyPath.AsSpan();
 
-        foreach (var segment in propertyPath.Split('.'))
+        foreach (var range in path.Split('.'))
         {
             if (currentNode is null)
             {
                 return null;
             }
 
-            if (segment.StartsWith('[') && segment.EndsWith(']'))
+            var segment = path[range];
+
+            if (segment is ['[', .. var digits, ']'])
             {
-                currentNode = int.TryParse(segment.Trim('[', ']'), out var index)
+                currentNode = int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var index)
                               && currentNode is JsonArray array
-                              && index >= 0
                               && index < array.Count
                     ? array[index]
                     : null;
             }
             else
             {
-                currentNode = currentNode is JsonObject owner ? owner[segment] : null;
+                currentNode = currentNode is JsonObject owner ? owner[segment.ToString()] : null;
             }
         }
 

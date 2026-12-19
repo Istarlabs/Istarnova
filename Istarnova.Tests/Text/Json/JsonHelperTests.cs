@@ -192,5 +192,57 @@ public class JsonHelperTests
         result.GetPropertyValue<string>("added").Should().Be("also yes");
     }
 
+    [Fact]
+    public void SetPropertyValue_ShouldWriteTheLastSegmentOnce_WhenThePathIsNested()
+    {
+        // Arrange
+        var node = new JsonObject();
+
+        // Act
+        node.SetPropertyValue("outer.inner.value", 42);
+        node.SetPropertyValue("top", "level");
+
+        // Assert
+        node.ToJsonString().Should().Be("""{"outer":{"inner":{"value":42}},"top":"level"}""");
+    }
+
+    [Fact]
+    public void SetPropertyValue_ShouldKeepSiblings_WhenTheParentExists()
+    {
+        // Arrange
+        var node = JsonHelper.DeserializeAsJsonObject("""{"outer":{"kept":true}}""");
+
+        // Act
+        node.SetPropertyValue("outer.added", "x");
+
+        // Assert
+        node.ToJsonString().Should().Be("""{"outer":{"kept":true,"added":"x"}}""");
+    }
+
+    [Theory]
+    [InlineData("items.[1].name", "second")]
+    [InlineData("items.[2].name", null)]
+    [InlineData("items.[-1].name", null)]
+    [InlineData("items.[x].name", null)]
+    [InlineData("items.name", null)]
+    public void GetPropertyValue_ShouldIndexArrays_WhenASegmentIsInBrackets(string path, string? expected)
+    {
+        // Arrange
+        var node = JsonHelper.DeserializeAsJsonNode("""{"items":[{"name":"first"},{"name":"second"}]}""");
+
+        // Act & Assert
+        node.GetPropertyValue<string>(path).Should().Be(expected);
+    }
+
+    [Fact]
+    public void DeserializeAsJsonElement_ShouldStayReadable_AfterItIsReturned()
+    {
+        // Act
+        var element = JsonHelper.DeserializeAsJsonElement("""{"name":"value"}""");
+
+        // Assert - the document it was parsed from is disposed by now.
+        element.GetProperty("name").GetString().Should().Be("value");
+    }
+
     #endregion
 }

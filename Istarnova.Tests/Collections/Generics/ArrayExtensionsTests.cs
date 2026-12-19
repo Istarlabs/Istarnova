@@ -41,4 +41,41 @@ public class ArrayExtensionsTests
         var action = () => nullArray!.Transpose();
         action.Should().Throw<ArgumentNullException>();
     }
+
+    [Fact]
+    public void AsSpan_ShouldRunRowByRow_WhenTheArrayHasElements()
+    {
+        // Arrange
+        var array = new[,] { { 1, 2 }, { 3, 4 } };
+
+        // Act
+        array.AsSpan()[2] = 30;
+
+        // Assert
+        array.AsReadOnlySpan().ToArray().Should().Equal(1, 2, 30, 4);
+        array[1, 0].Should().Be(30);
+    }
+
+    [Fact]
+    public void AsSpan_ShouldBeEmpty_WhenTheArrayIsEmpty()
+    {
+        // Arrange
+        var array = new int[0, 3];
+
+        // Act & Assert
+        array.AsSpan().IsEmpty.Should().BeTrue();
+        array.AsReadOnlySpan().IsEmpty.Should().BeTrue();
+    }
+
+    [Fact]
+    public void AsSpan_ShouldRefuse_WhenTheArrayIsACovariantView()
+    {
+        // Arrange
+        object[,] array = new string[,] { { "a" } };
+
+        // Act & Assert
+        Action action = () => array.AsSpan();
+        action.Should().Throw<ArrayTypeMismatchException>();
+        array.AsReadOnlySpan()[0].Should().Be("a");
+    }
 }
