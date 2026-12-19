@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <PackageId>Istarnova.Avalonia</PackageId>
+    <Description>Avalonia 12 building blocks shared by the desktop applications, mirroring Istarnova.Blazor.FluentUI: dialog service and dialog bodies, form fields and a form builder, localized data grid with hideable columns and remembered layout, filters, notifications, Wayland start-up.</Description>
+    <AvaloniaVersion>12.2.2</AvaloniaVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Istarnova.Tests" />
+    <InternalsVisibleTo Include="Istarnova.Avalonia.EfCore" />
+    <Using Include="Istarnova.Resources" />
+  </ItemGroup>
+
+  <!--
+    Avalonia itself and the Wayland backend, never Avalonia.Desktop: that brings the X11 backend along.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <PackageReference Include="Avalonia.HarfBuzz" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Wayland" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The resources ship inside the Istarnova package: not a package dependency of their own. -->
+    <ProjectReference Include="..\Istarnova.Resources\Istarnova.Resources.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\Istarnova\Istarnova.csproj" />
+  </ItemGroup>
+
+</Project>

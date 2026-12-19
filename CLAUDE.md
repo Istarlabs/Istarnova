@@ -20,9 +20,13 @@ on PostgreSQL. English documentation, code and comments.
   (the dialog results, `FluentDialogResult(<T>)` and `FluentDialogMessageDictionary`, live in the core's `Istarnova.Dialogs`, shared
   with the Avalonia building blocks; the package hands its consumers a global using of that namespace)
 - `Istarnova.AspNetCore/` - Service defaults, security headers, trusted proxies, rate limiting, cultures, NLog setup
+- `Istarnova.Avalonia/` - Avalonia 12 desktop building blocks mirroring `Istarnova.Blazor.FluentUI` (same names, same flow): `IDialogService`,
+  `DialogViewModelBase<T>`, `FormDialogBody`, `Form…Field`s, the form builder, `LocalizedDataGrid` with `GridLayoutMemory`, `DataFilter`,
+  `FileDropZone`, `UseWaylandOnly()`, `AddIstarnovaAvalonia()`. Controls are built in C#, no XAML in the package; EventIds 6050–6079.
+  Tests run headless (`Istarnova.Tests/Avalonia/HeadlessSession`, own helper: `Avalonia.Headless.XUnit` lags behind xunit.v3 4)
 - `Istarnova.Tests/` - xUnit tests with FluentAssertions, bUnit for the components, a TestHost for the hosting pieces
 
-Packable are `Istarnova`, `Istarnova.Export` and the four building blocks (`IsPackable` true; `Directory.Build.props`
+Packable are `Istarnova`, `Istarnova.Export` and the five building blocks (`IsPackable` true; `Directory.Build.props`
 makes everything else non-packable and holds the version and package metadata). Applications of the same author may still
 use a `ProjectReference` to a checkout next to their own: **a change here then reaches them at their next build.**
 

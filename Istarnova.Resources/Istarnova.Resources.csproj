@@ -15,6 +15,12 @@
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
       <_Parameter1>Istarnova.Blazor.FluentUI</_Parameter1>
     </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>Istarnova.Avalonia</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>Istarnova.Avalonia.EfCore</_Parameter1>
+    </AssemblyAttribute>
   </ItemGroup>
   <ItemGroup Label="DateResources">
     <EmbeddedResource Update="Common\DateResources.resx">

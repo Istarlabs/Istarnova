@@ -20,6 +20,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Istarnova.AspNetCore", "Ist
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Istarnova.Export", "Istarnova.Export\Istarnova.Export.csproj", "{8F34D960-49D7-4A2B-8BCD-9DE4BD81FA58}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Istarnova.Avalonia", "Istarnova.Avalonia\Istarnova.Avalonia.csproj", "{96191199-0CFE-44EB-8191-457BE99959EE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -150,6 +152,18 @@ Global
 		{8F34D960-49D7-4A2B-8BCD-9DE4BD81FA58}.Release|x64.Build.0 = Release|Any CPU
 		{8F34D960-49D7-4A2B-8BCD-9DE4BD81FA58}.Release|x86.ActiveCfg = Release|Any CPU
 		{8F34D960-49D7-4A2B-8BCD-9DE4BD81FA58}.Release|x86.Build.0 = Release|Any CPU
+		{96191199-0CFE-44EB-8191-457BE99959EE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{96191199-0CFE-44EB-8191-457BE99959EE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{96191199-0CFE-44EB-8191-457BE99959EE}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{96191199-0CFE-44EB-8191-457BE99959EE}.Debug|x64.Build.0 = Debug|Any CPU
+		{96191199-0CFE-44EB-8191-457BE99959EE}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{96191199-0CFE-44EB-8191-457BE99959EE}.Debug|x86.Build.0 = Debug|Any CPU
+		{96191199-0CFE-44EB-8191-457BE99959EE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{96191199-0CFE-44EB-8191-457BE99959EE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{96191199-0CFE-44EB-8191-457BE99959EE}.Release|x64.ActiveCfg = Release|Any CPU
+		{96191199-0CFE-44EB-8191-457BE99959EE}.Release|x64.Build.0 = Release|Any CPU
+		{96191199-0CFE-44EB-8191-457BE99959EE}.Release|x86.ActiveCfg = Release|Any CPU
+		{96191199-0CFE-44EB-8191-457BE99959EE}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

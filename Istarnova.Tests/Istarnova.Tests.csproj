@@ -10,6 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
     <PackageReference Include="bunit" Version="2.15.2" />
     <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="11.0.1" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
@@ -33,6 +35,7 @@
     <ProjectReference Include="..\Istarnova.Blazor\Istarnova.Blazor.csproj" />
     <ProjectReference Include="..\Istarnova.Blazor.FluentUI\Istarnova.Blazor.FluentUI.csproj" />
     <ProjectReference Include="..\Istarnova.AspNetCore\Istarnova.AspNetCore.csproj" />
+    <ProjectReference Include="..\Istarnova.Avalonia\Istarnova.Avalonia.csproj" />
   </ItemGroup>
 
 </Project>

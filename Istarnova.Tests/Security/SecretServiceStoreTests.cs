@@ -10,6 +10,7 @@
 
 #region "Usings"
 
+using System.Runtime.Versioning;
 using Istarnova.Security.SecretService;
 
 #endregion
@@ -44,7 +45,10 @@ public sealed class SecretServiceStoreTests : IDisposable
     [Fact]
     public async Task WriteAndRead_ShouldPassTheSecretThroughStandardStreams_NeverAsAnArgument()
     {
-        Assert.SkipUnless(OperatingSystem.IsLinux() || OperatingSystem.IsMacOS(), "the stand-in is a shell script");
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("the stand-in is a shell script");
+        }
 
         var store = new SecretServiceStore("app", CreateStandIn());
         var cancellationToken = TestContext.Current.CancellationToken;
@@ -61,6 +65,7 @@ public sealed class SecretServiceStoreTests : IDisposable
         input.Should().Contain("pässwörd with spaces");
     }
 
+    [UnsupportedOSPlatform("windows")]
     private string CreateStandIn()
     {
         var path = Path.Combine(_folder, "secret-tool");

@@ -60,4 +60,28 @@
     <value>Wie das System</value>
     <comment>The first entry of a language list: follow the operating system's language.</comment>
   </data>
+  <data name="FormPasswordKeepHint" xml:space="preserve">
+    <value>Leer lassen, um das bisherige zu behalten</value>
+    <comment>Placeholder of a password field in a generated form: an empty field does not change the stored password.</comment>
+  </data>
+  <data name="GridColumns" xml:space="preserve">
+    <value>Spalten</value>
+    <comment>Heading of the menu on a data grid's column headers that shows and hides columns.</comment>
+  </data>
+  <data name="KeyCtrl" xml:space="preserve">
+    <value>Strg</value>
+    <comment>The Control key in a keyboard shortcut, as the keyboards of the language label it.</comment>
+  </data>
+  <data name="KeyShift" xml:space="preserve">
+    <value>Umschalt</value>
+    <comment>The Shift key in a keyboard shortcut, as the keyboards of the language label it.</comment>
+  </data>
+  <data name="KeyAlt" xml:space="preserve">
+    <value>Alt</value>
+    <comment>The Alt key in a keyboard shortcut, as the keyboards of the language label it.</comment>
+  </data>
+  <data name="KeyMeta" xml:space="preserve">
+    <value>Meta</value>
+    <comment>The Meta (Super, Windows) key in a keyboard shortcut, as KDE names it in the language.</comment>
+  </data>
 </root>
