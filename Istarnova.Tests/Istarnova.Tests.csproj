@@ -36,6 +36,7 @@
     <ProjectReference Include="..\Istarnova.Blazor.FluentUI\Istarnova.Blazor.FluentUI.csproj" />
     <ProjectReference Include="..\Istarnova.AspNetCore\Istarnova.AspNetCore.csproj" />
     <ProjectReference Include="..\Istarnova.Avalonia\Istarnova.Avalonia.csproj" />
+    <ProjectReference Include="..\Istarnova.Avalonia.EfCore\Istarnova.Avalonia.EfCore.csproj" />
   </ItemGroup>
 
 </Project>
