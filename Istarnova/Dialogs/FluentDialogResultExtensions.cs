@@ -8,7 +8,7 @@
 
 #endregion
 
-namespace Istarnova.Blazor.FluentUI.Models;
+namespace Istarnova.Dialogs;
 
 public static class FluentDialogResultExtensions
 {

@@ -12,6 +12,7 @@ using Bunit;
 using Istarnova.Blazor.FluentUI;
 using Istarnova.Blazor.FluentUI.Components;
 using Istarnova.Blazor.FluentUI.Models;
+using Istarnova.Dialogs;
 using Istarnova.EfCore.Repositories;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;

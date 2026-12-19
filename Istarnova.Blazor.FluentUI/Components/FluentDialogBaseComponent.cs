@@ -11,6 +11,7 @@
 using System.Linq.Expressions;
 using System.Reflection;
 using Istarnova.Blazor.FluentUI.Models;
+using Istarnova.Dialogs;
 using Istarnova.Blazor.Logging;
 using Istarnova.EfCore.Extensions;
 using Istarnova.EfCore.Repositories;

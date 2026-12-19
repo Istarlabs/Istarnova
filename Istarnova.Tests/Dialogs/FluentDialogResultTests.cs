@@ -8,9 +8,9 @@
 
 #endregion
 
-using Istarnova.Blazor.FluentUI.Models;
+using Istarnova.Dialogs;
 
-namespace Istarnova.Tests.BlazorFluentUI;
+namespace Istarnova.Tests.Dialogs;
 
 public class FluentDialogResultTests
 {

@@ -8,7 +8,7 @@
 
 #endregion
 
-namespace Istarnova.Blazor.FluentUI.Models;
+namespace Istarnova.Dialogs;
 
 /// <summary>
 ///     How a dialog of a CRUD flow ended.

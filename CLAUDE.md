@@ -17,6 +17,8 @@ on PostgreSQL. English documentation, code and comments.
 - `Istarnova.EfCore/` - Base entity and configuration, audit stamping, builder extensions, repository contracts, `RepositoryLogger`
 - `Istarnova.Blazor/` - Per-circuit state, the circuit handler, `UserFacingError`, `ComponentLogger`
 - `Istarnova.Blazor.FluentUI/` - Localized grids, page frame, navigation, error boundary, dialog and CRUD bases, FluentUI registration
+  (the dialog results, `FluentDialogResult(<T>)` and `FluentDialogMessageDictionary`, live in the core's `Istarnova.Dialogs`, shared
+  with the Avalonia building blocks; the package hands its consumers a global using of that namespace)
 - `Istarnova.AspNetCore/` - Service defaults, security headers, trusted proxies, rate limiting, cultures, NLog setup
 - `Istarnova.Tests/` - xUnit tests with FluentAssertions, bUnit for the components, a TestHost for the hosting pieces
 
