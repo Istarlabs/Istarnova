@@ -12,7 +12,6 @@
 
 using System.Reflection;
 using Avalonia;
-using CommunityToolkit.Mvvm.ComponentModel;
 using Istarnova.Extensions;
 
 #endregion
@@ -31,17 +30,14 @@ public sealed record AboutComponent(string Name, string? Version, string Licence
     #region "Properties"
 
     /// <summary>
-    ///     What every application on Istarnova.Avalonia is built on, Istarnova first: Istarnova, Avalonia,
-    ///     CommunityToolkit.Mvvm, .NET and Font Awesome Free (whose licence asks for the attribution).
+    ///     What every application with this page is built on: Istarnova, Avalonia and .NET. Istarnova.Avalonia's
+    ///     <c>AboutComponent.DesktopDefaults</c> adds what that package brings along.
     /// </summary>
     public static IReadOnlyList<AboutComponent> Defaults { get; } =
     [
         Of("Istarnova", typeof(AboutComponent).Assembly, "GPL-3.0-or-later", "https://github.com/Istarlabs/Istarnova"),
         Of("Avalonia", typeof(Application).Assembly, "MIT", "https://avaloniaui.net"),
-        Of("CommunityToolkit.Mvvm", typeof(ObservableObject).Assembly, "MIT", "https://github.com/CommunityToolkit/dotnet"),
-        Of("Svg.Skia", typeof(Svg.Skia.SKSvg).Assembly, "MIT", "https://github.com/wieslawsoltes/Svg.Skia"),
-        new(".NET", Environment.Version.ToString(3), "MIT", "https://dotnet.microsoft.com"),
-        new("Font Awesome Free", "6", "CC BY 4.0 / SIL OFL 1.1", "https://fontawesome.com")
+        new(".NET", Environment.Version.ToString(3), "MIT", "https://dotnet.microsoft.com")
     ];
 
     #endregion

@@ -15,7 +15,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Istarnova.Avalonia.Dialogs;
 
 #endregion
 
@@ -24,7 +23,8 @@ namespace Istarnova.Avalonia.About;
 /// <summary>
 ///     The "About" page, laid out as in our Godot and KDE apps: icon, name, tagline, version, the build's commit, copyright,
 ///     licence, source code and the libraries used. Its data is its <see cref="Data" />, or the data context when that is
-///     an <see cref="AboutData" />, so <c>dialogService.ShowDialogAsync&lt;AboutView&gt;(data)</c> shows it as a dialog.
+///     an <see cref="AboutData" />, so <c>dialogService.ShowDialogAsync&lt;AboutView&gt;(data)</c> shows it as a dialog
+///     (Istarnova.Avalonia), and a phone app places it on a page of its own.
 /// </summary>
 public sealed class AboutView : UserControl
 {
@@ -54,15 +54,10 @@ public sealed class AboutView : UserControl
     #region "Methods"
 
     /// <summary>
-    ///     The options to show the page as a dialog: its title and a close button.
+    ///     The page's title: "About &lt;name&gt;".
     /// </summary>
-    public static DialogOptions DialogOptions(AboutData data)
-        => new()
-        {
-            Title = Format(ComponentResources.AboutTitle, data.Name),
-            PrimaryAction = DialogResources.Close,
-            Width = 520.0
-        };
+    public static string Title(AboutData data)
+        => Format(ComponentResources.AboutTitle, data.Name);
 
     /// <inheritdoc />
     protected override void OnDataContextChanged(EventArgs e)
