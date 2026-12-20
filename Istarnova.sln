@@ -24,6 +24,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Istarnova.Avalonia", "Istar
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Istarnova.Avalonia.EfCore", "Istarnova.Avalonia.EfCore\Istarnova.Avalonia.EfCore.csproj", "{43E9156B-C3AD-441F-A4D2-24821E620D28}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Istarnova.Avalonia.Controls", "Istarnova.Avalonia.Controls\Istarnova.Avalonia.Controls.csproj", "{EA4D4193-5E64-451D-B197-D23CD9A56F74}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -178,6 +180,18 @@ Global
 		{43E9156B-C3AD-441F-A4D2-24821E620D28}.Release|x64.Build.0 = Release|Any CPU
 		{43E9156B-C3AD-441F-A4D2-24821E620D28}.Release|x86.ActiveCfg = Release|Any CPU
 		{43E9156B-C3AD-441F-A4D2-24821E620D28}.Release|x86.Build.0 = Release|Any CPU
+		{EA4D4193-5E64-451D-B197-D23CD9A56F74}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EA4D4193-5E64-451D-B197-D23CD9A56F74}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EA4D4193-5E64-451D-B197-D23CD9A56F74}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{EA4D4193-5E64-451D-B197-D23CD9A56F74}.Debug|x64.Build.0 = Debug|Any CPU
+		{EA4D4193-5E64-451D-B197-D23CD9A56F74}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{EA4D4193-5E64-451D-B197-D23CD9A56F74}.Debug|x86.Build.0 = Debug|Any CPU
+		{EA4D4193-5E64-451D-B197-D23CD9A56F74}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EA4D4193-5E64-451D-B197-D23CD9A56F74}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EA4D4193-5E64-451D-B197-D23CD9A56F74}.Release|x64.ActiveCfg = Release|Any CPU
+		{EA4D4193-5E64-451D-B197-D23CD9A56F74}.Release|x64.Build.0 = Release|Any CPU
+		{EA4D4193-5E64-451D-B197-D23CD9A56F74}.Release|x86.ActiveCfg = Release|Any CPU
+		{EA4D4193-5E64-451D-B197-D23CD9A56F74}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

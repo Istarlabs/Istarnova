@@ -69,4 +69,13 @@ public sealed class AboutViewTests
         istarnova.Name.Should().Be("Istarnova");
         istarnova.Version.Should().NotBeNullOrEmpty().And.NotContain("+");
     }
+
+    [Fact]
+    public void Defaults_ShouldNameOnlyWhatTheControlsPackageBringsAlong()
+        => AboutComponent.Defaults.Select(component => component.Name).Should().Equal("Istarnova", "Avalonia", ".NET");
+
+    [Fact]
+    public void DesktopDefaults_ShouldAddTheDesktopLibrariesAndFontAwesomesAttribution()
+        => AboutComponent.DesktopDefaults.Select(component => component.Name).Should()
+            .Equal("Istarnova", "Avalonia", ".NET", "CommunityToolkit.Mvvm", "Svg.Skia", "Font Awesome Free");
 }

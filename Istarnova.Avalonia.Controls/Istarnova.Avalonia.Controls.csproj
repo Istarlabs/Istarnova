@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <PackageId>Istarnova.Avalonia.Controls</PackageId>
+    <Description>Avalonia 12 controls without a platform backend, for desktop and Avalonia.Android alike: the About page. Istarnova.Avalonia builds on it.</Description>
+    <AvaloniaVersion>12.2.2</AvaloniaVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Istarnova.Tests" />
+    <InternalsVisibleTo Include="Istarnova.Avalonia" />
+    <Using Include="Istarnova.Resources" />
+  </ItemGroup>
+
+  <!-- Avalonia alone: no backend, no renderer. The application brings those (Wayland, Android). -->
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The resources ship inside the Istarnova package: not a package dependency of their own. -->
+    <ProjectReference Include="..\Istarnova.Resources\Istarnova.Resources.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\Istarnova\Istarnova.csproj" />
+  </ItemGroup>
+
+</Project>
