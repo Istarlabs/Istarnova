@@ -16,7 +16,8 @@ All of them share one version and are released together.
 | `Istarnova.AspNetCore` | Service defaults, security headers, trusted proxies, rate limiting, cultures, NLog | OpenTelemetry, NLog |
 | `Istarnova.Blazor` | Per-circuit state, the circuit handler, `UserFacingError`, `ComponentLogger` | `Istarnova.EfCore` |
 | `Istarnova.Blazor.FluentUI` | Localized grids, page frame, navigation, error boundary, dialog and CRUD bases | `Istarnova.Blazor`, FluentUI Blazor 5 |
-| `Istarnova.Avalonia` | The same for Avalonia 12 desktop apps: dialog service and bodies, form fields and builder, localized data grid with remembered layout, filters, Font Awesome icons, About page, Wayland start-up | Avalonia 12, Avalonia DataGrid, CommunityToolkit.Mvvm |
+| `Istarnova.Avalonia` | The same for Avalonia 12 desktop apps: dialog service and bodies, form fields and builder, localized data grid with remembered layout, filters, Font Awesome icons, About page as a dialog, Wayland start-up | `Istarnova.Avalonia.Controls`, Avalonia DataGrid, CommunityToolkit.Mvvm |
+| `Istarnova.Avalonia.Controls` | Avalonia 12 controls without a platform backend, for desktop and Avalonia.Android alike: the About page | Avalonia 12 |
 | `Istarnova.Avalonia.EfCore` | The CRUD flow over `Istarnova.EfCore` repositories: create, edit and delete through dialogs, `RepositoryList` and a searchable data grid | `Istarnova.Avalonia`, `Istarnova.EfCore` |
 
 ```bash
