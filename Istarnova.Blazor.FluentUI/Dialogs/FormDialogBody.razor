@@ -17,9 +17,9 @@
                 {
                     <FluentValidationSummary/>
                 }
-                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                @if (!string.IsNullOrWhiteSpace(ResolvedErrorMessage))
                 {
-                    <FluentMessageBar Intent="MessageBarIntent.Error" AllowDismiss="false">@ErrorMessage</FluentMessageBar>
+                    <FluentMessageBar Intent="MessageBarIntent.Error" AllowDismiss="false">@ResolvedErrorMessage</FluentMessageBar>
                 }
             </EditForm>
         }

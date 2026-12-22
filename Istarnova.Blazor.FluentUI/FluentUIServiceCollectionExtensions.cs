@@ -8,6 +8,7 @@
 
 #endregion
 
+using Istarnova.Blazor.FluentUI.Dialogs;
 using Istarnova.Blazor.FluentUI.Grids;
 using Istarnova.Blazor.FluentUI.Localization;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,7 +27,8 @@ public static class FluentUIServiceCollectionExtensions
 
         /// <summary>
         ///     Registers FluentUI the way the applications use it: the library's localizer for the texts FluentUI draws itself,
-        ///     class-name validation off, toasts in the top corner, and the memory of the page each grid was left on.
+        ///     class-name validation off, toasts in the top corner, the memory of the page each grid was left on, and a dialog
+        ///     service that saves a record before its dialog closes.
         /// </summary>
         /// <param name="configure">Everything else, applied last.</param>
         /// <param name="localizer">A localizer with the application's own languages; the library's when omitted.</param>
@@ -42,6 +44,9 @@ public static class FluentUIServiceCollectionExtensions
             });
 
             services.TryAddScoped<GridPageMemory>();
+
+            var dialogService = services.Last(service => service.ServiceType == typeof(IDialogService));
+            services.Replace(new(typeof(IDialogService), typeof(SavingDialogService), dialogService.Lifetime));
 
             return services;
         }

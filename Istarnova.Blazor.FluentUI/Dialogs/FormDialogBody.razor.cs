@@ -23,7 +23,7 @@ namespace Istarnova.Blazor.FluentUI.Dialogs;
 ///     The body of a dialog that edits one model: title with icon, the form, an error line and the save / cancel footer.
 ///     The dialog hands over its fields and what saving does; closing the dialog stays with it.
 /// </summary>
-public sealed partial class FormDialogBody
+public sealed partial class FormDialogBody : IDisposable
 {
     #region "Variables"
 
@@ -69,12 +69,24 @@ public sealed partial class FormDialogBody
     [Parameter]
     public string? Title { get; set; }
 
+    private string? ResolvedErrorMessage
+        => string.IsNullOrWhiteSpace(ErrorMessage) ? SavingOptions?.ErrorMessage : ErrorMessage;
+
     private string ResolvedTitle
         => Title ?? Dialog.Options.Header.Title ?? string.Empty;
+
+    private SavingDialogOptions? SavingOptions
+        => Dialog.Options as SavingDialogOptions;
 
     #endregion
 
     #region "Methods"
+
+    public void Dispose()
+        => SavingOptions?.IsErrorVisible = false;
+
+    protected override void OnInitialized()
+        => SavingOptions?.IsErrorVisible = true;
 
     protected override void OnParametersSet()
     {

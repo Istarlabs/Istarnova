@@ -10,6 +10,7 @@
 
 using System.Linq.Expressions;
 using System.Reflection;
+using Istarnova.Blazor.FluentUI.Dialogs;
 using Istarnova.Blazor.FluentUI.Models;
 using Istarnova.Dialogs;
 using Istarnova.Blazor.Logging;
@@ -24,7 +25,8 @@ namespace Istarnova.Blazor.FluentUI.Components;
 
 /// <summary>
 ///     Base class for a page that creates, edits and deletes records through dialogs and the record's repository. The dialog
-///     returns a <see cref="FluentDialogResult{T}" />; this class persists it and reports the outcome.
+///     returns a <see cref="FluentDialogResult{T}" />; this class persists it before the dialog closes, and
+///     leaves the dialog open with its input and the reason when that fails.
 /// </summary>
 /// <typeparam name="TComponent">The page itself, for the logger category.</typeparam>
 /// <typeparam name="TDialogComponent">The dialog that edits one record.</typeparam>
@@ -95,9 +97,18 @@ public abstract class FluentDialogBaseComponent<TComponent, TDialogComponent, TR
 
         if (!result.Cancelled)
         {
-            if (!await Repository.DeleteByIdAsync(id))
+            try
             {
-                ShowError(DialogMessages.DeleteErrorMessage);
+                if (!await Repository.DeleteByIdAsync(id))
+                {
+                    ShowError(DialogMessages.DeleteErrorMessage);
+
+                    return;
+                }
+            }
+            catch (Exception exception)
+            {
+                ShowError(LogAndDescribeError(exception, DialogMessages.DeleteErrorMessage));
 
                 return;
             }
@@ -114,31 +125,16 @@ public abstract class FluentDialogBaseComponent<TComponent, TDialogComponent, TR
         }
     }
 
-    public async Task OpenAddNewDialogAsync()
-    {
-        var result = await ShowNestedDialogAsync<TDialogComponent>(
-            new TEntity(),
-            CreateDialogOptions(DialogMessages.AddNewTitle, DialogResources.Add));
-
-        if (result is { Cancelled: false, Value: FluentDialogResult<TEntity> { Data: { } data } dialogResult })
-        {
-            if (dialogResult.Result.IsOkCreate())
-            {
-                await Repository.CreateAsync(data);
-                await OnEntitySavedAsync(data);
-                ShowSuccess(DialogMessages.AddNewSuccessMessage);
-                await RefreshAsync(dialogResult);
-            }
-            else if (dialogResult.Result.IsErrorCreate())
-            {
-                ShowError(DialogMessages.AddNewErrorMessage);
-            }
-        }
-        else if (result.Cancelled)
-        {
-            ShowInfo(DialogMessages.AddNewCancelledMessage);
-        }
-    }
+    /// <summary>
+    ///     Opens a dialog for a new record.
+    /// </summary>
+    public Task OpenAddNewDialogAsync()
+        => EditInDialogAsync(
+            new(),
+            DialogMessages.AddNewTitle,
+            DialogResources.Add,
+            DialogMessages.AddNewErrorMessage,
+            DialogMessages.AddNewCancelledMessage);
 
     /// <summary>
     ///     Opens a dialog to update an existing record.
@@ -188,36 +184,20 @@ public abstract class FluentDialogBaseComponent<TComponent, TDialogComponent, TR
             return;
         }
 
-        var result = await ShowNestedDialogAsync<TDialogComponent>(
+        await EditInDialogAsync(
             entity,
-            CreateDialogOptions(DialogMessages.EditTitle, DialogResources.Save));
-
-        if (result is { Cancelled: false, Value: FluentDialogResult<TEntity> { Data: { } data } dialogResult })
-        {
-            if (dialogResult.Result.IsOkUpdate())
-            {
-                await Repository.UpdateAsync(data);
-                await OnEntitySavedAsync(data);
-                ShowSuccess(DialogMessages.EditSuccessMessage);
-                await RefreshAsync(dialogResult);
-            }
-            else if (dialogResult.Result.IsOkCreate())
-            {
-                await Repository.CreateAsync(data);
-                await OnEntitySavedAsync(data);
-                ShowSuccess(DialogMessages.AddNewSuccessMessage);
-                await RefreshAsync(dialogResult);
-            }
-            else if (dialogResult.Result.IsErrorUpdate())
-            {
-                ShowError(DialogMessages.EditErrorMessage);
-            }
-        }
-        else if (result.Cancelled)
-        {
-            ShowInfo(DialogMessages.EditCancelledMessage);
-        }
+            DialogMessages.EditTitle,
+            DialogResources.Save,
+            DialogMessages.EditErrorMessage,
+            DialogMessages.EditCancelledMessage);
     }
+
+    /// <summary>
+    ///     Runs after an attempt to save that failed, while the dialog stays open. An application overrides it to drop what the
+    ///     dialog handed over for <see cref="OnEntitySavedAsync" />; the dialog hands it over again with the next attempt.
+    /// </summary>
+    protected virtual Task OnEntitySaveFailedAsync(TEntity entity)
+        => Task.CompletedTask;
 
     /// <summary>
     ///     Runs once the repository has created or updated the record, before the success message. An application overrides
@@ -248,8 +228,17 @@ public abstract class FluentDialogBaseComponent<TComponent, TDialogComponent, TR
         return false;
     }
 
-    private DialogOptions CreateDialogOptions(string title, string primaryLabel)
-        => new()
+    private async Task EditInDialogAsync(
+        TEntity entity,
+        string title,
+        string primaryLabel,
+        string errorMessage,
+        string cancelledMessage)
+    {
+        FluentDialogResult<TEntity>? saved = null;
+        var isCreated = false;
+
+        var options = new SavingDialogOptions
         {
             Header = { Title = title },
             Footer =
@@ -259,7 +248,70 @@ public abstract class FluentDialogBaseComponent<TComponent, TDialogComponent, TR
             },
             Width = DialogWidth,
             Height = DialogHeight,
+            Save = SaveAsync,
+            ReportError = message => ShowError(message),
         };
+
+        var result = await ShowNestedDialogAsync<TDialogComponent>(entity, options);
+        await options.CompleteAsync(result);
+
+        if (saved is { })
+        {
+            ShowSuccess(isCreated ? DialogMessages.AddNewSuccessMessage : DialogMessages.EditSuccessMessage);
+            await RefreshAsync(saved);
+        }
+        else if (result.Cancelled)
+        {
+            ShowInfo(cancelledMessage);
+
+            // The record of an attempt whose follow-up failed is there, whether the dialog was cancelled or not.
+            if (isCreated)
+            {
+                await RefreshAsync(FluentDialogResult<TEntity>.OkCreate(entity));
+            }
+        }
+        else if (result.Value is FluentDialogResult<TEntity> { Result: var outcome }
+                 && (outcome.IsErrorCreate() || outcome.IsErrorUpdate()))
+        {
+            ShowError(errorMessage);
+        }
+
+        async Task<string?> SaveAsync(DialogResult dialogResult)
+        {
+            if (dialogResult.Value is not FluentDialogResult<TEntity> { Data: { } data } confirmed
+                || !(confirmed.Result.IsOkCreate() || confirmed.Result.IsOkUpdate()))
+            {
+                return null;
+            }
+
+            string failure;
+
+            try
+            {
+                // A record whose follow-up failed exists already: the next attempt updates it.
+                var isNew = confirmed.Result.IsOkCreate() && !isCreated;
+
+                if (await (isNew ? Repository.CreateAsync(data) : Repository.UpdateAsync(data)))
+                {
+                    isCreated |= isNew;
+                    await OnEntitySavedAsync(data);
+                    saved = confirmed;
+
+                    return null;
+                }
+
+                failure = errorMessage;
+            }
+            catch (Exception exception)
+            {
+                failure = LogAndDescribeError(exception, errorMessage);
+            }
+
+            await OnEntitySaveFailedAsync(data);
+
+            return failure;
+        }
+    }
 
     private Task RefreshAsync(FluentDialogResult<TEntity>? data)
         => OnActionExecuted.HasDelegate && data is { } ? OnActionExecuted.InvokeAsync(data) : Task.CompletedTask;
