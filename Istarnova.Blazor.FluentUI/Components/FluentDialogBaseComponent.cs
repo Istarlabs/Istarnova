@@ -92,7 +92,7 @@ public abstract class FluentDialogBaseComponent<TComponent, TDialogComponent, TR
                 ? DialogMessages.DeleteConfirmMessage
                 : $"{DialogMessages.DeleteConfirmMessage} {additionalWarning}",
             DialogResources.Delete,
-            DialogResources.No,
+            DialogResources.Cancel,
             DialogMessages.DeleteTitle);
 
         if (!result.Cancelled)
@@ -119,10 +119,6 @@ public abstract class FluentDialogBaseComponent<TComponent, TDialogComponent, TR
                 Result = FluentDialogResult.OkDelete,
             });
         }
-        else
-        {
-            ShowWarning(DialogMessages.DeleteCancelledMessage);
-        }
     }
 
     /// <summary>
@@ -133,8 +129,7 @@ public abstract class FluentDialogBaseComponent<TComponent, TDialogComponent, TR
             new(),
             DialogMessages.AddNewTitle,
             DialogResources.Add,
-            DialogMessages.AddNewErrorMessage,
-            DialogMessages.AddNewCancelledMessage);
+            DialogMessages.AddNewErrorMessage);
 
     /// <summary>
     ///     Opens a dialog to update an existing record.
@@ -188,8 +183,7 @@ public abstract class FluentDialogBaseComponent<TComponent, TDialogComponent, TR
             entity,
             DialogMessages.EditTitle,
             DialogResources.Save,
-            DialogMessages.EditErrorMessage,
-            DialogMessages.EditCancelledMessage);
+            DialogMessages.EditErrorMessage);
     }
 
     /// <summary>
@@ -232,8 +226,7 @@ public abstract class FluentDialogBaseComponent<TComponent, TDialogComponent, TR
         TEntity entity,
         string title,
         string primaryLabel,
-        string errorMessage,
-        string cancelledMessage)
+        string errorMessage)
     {
         FluentDialogResult<TEntity>? saved = null;
         var isCreated = false;
@@ -262,8 +255,6 @@ public abstract class FluentDialogBaseComponent<TComponent, TDialogComponent, TR
         }
         else if (result.Cancelled)
         {
-            ShowInfo(cancelledMessage);
-
             // The record of an attempt whose follow-up failed is there, whether the dialog was cancelled or not.
             if (isCreated)
             {
