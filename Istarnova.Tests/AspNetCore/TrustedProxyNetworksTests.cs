@@ -17,14 +17,18 @@ namespace Istarnova.Tests.AspNetCore;
 
 public class TrustedProxyNetworksTests
 {
-    [Fact]
-    public void Resolve_ShouldTrustThisMachineAndThePrivateRanges_WhenNothingIsConfigured()
+    [Theory]
+    [InlineData("127.0.0.1", true)]
+    [InlineData("::1", true)]
+    [InlineData("192.168.1.20", true)]
+    [InlineData("10.89.0.1", true)]
+    [InlineData("172.20.1.1", true)]
+    [InlineData("8.8.8.8", false)]
+    [InlineData("203.0.113.9", false)]
+    public void Resolve_ShouldTrustThisMachineAndThePrivateRanges_WhenNothingIsConfigured(string address, bool trusted)
     {
-        var networks = TrustedProxyNetworks.Resolve(null);
-
-        networks.Should().Contain(network => network.Contains(IPAddress.Parse("192.168.1.20")));
-        networks.Should().Contain(network => network.Contains(IPAddress.Loopback));
-        networks.Should().NotContain(network => network.Contains(IPAddress.Parse("203.0.113.9")));
+        TrustedProxyNetworks.Resolve(null).Any(network => network.Contains(IPAddress.Parse(address))).Should().Be(trusted);
+        TrustedProxyNetworks.Resolve([" "]).Any(network => network.Contains(IPAddress.Parse(address))).Should().Be(trusted);
     }
 
     [Fact]
