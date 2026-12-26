@@ -28,8 +28,7 @@
 # inline python counts like the grep it replaces - the interpreter is not the problem, code on the
 # command line is.
 #
-# The same hook as in PersonalMediRecords, minus the rules for what only that repository has
-# (db.py, the EF commands).
+# The rules for a repository with a database (db.py, the EF commands) are left out here.
 #
 # Reads the hook payload on stdin, writes a PreToolUse deny decision on stdout when it objects.
 

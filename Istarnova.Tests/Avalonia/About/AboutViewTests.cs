@@ -23,8 +23,8 @@ public sealed class AboutViewTests
 {
     private static readonly AboutData Data = new()
     {
-        Name = "qBittorrent Remote",
-        Tagline = "Remote control for qBittorrent",
+        Name = "Sample App",
+        Tagline = "An application for the tests",
         CopyrightHolder = "Pascal Klose",
         FirstYear = 2017,
         Licence = "MIT License",
@@ -44,11 +44,11 @@ public sealed class AboutViewTests
             var texts = view.GetLogicalDescendants().OfType<TextBlock>().Select(text => text.Text).ToList();
             var links = view.GetLogicalDescendants().OfType<HyperlinkButton>().ToList();
 
-            texts.Should().Contain(["qBittorrent Remote", "Version 2.1.0", "Lizenziert unter der MIT License.", "Verwendete Bibliotheken"]);
+            texts.Should().Contain(["Sample App", "Version 2.1.0", "Lizenziert unter der MIT License.", "Verwendete Bibliotheken"]);
             texts.Should().Contain(text => text!.StartsWith("Copyright © 2017–"));
             links.Select(link => link.Content).Should().StartWith(["Build 0123456", "Quellcode", "Vollständiger Lizenztext", "Istarnova"]);
             links[0].NavigateUri.Should().Be(new Uri("https://example.org/repo/commit/0123456789abcdef"));
-            AboutView.DialogOptions(Data).Title.Should().Be("Über qBittorrent Remote");
+            AboutView.DialogOptions(Data).Title.Should().Be("Über Sample App");
         });
 
     [Fact]

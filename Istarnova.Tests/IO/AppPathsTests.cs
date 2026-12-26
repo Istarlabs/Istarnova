@@ -21,9 +21,9 @@ public sealed class AppPathsTests
     [Fact]
     public void Directories_ShouldEndInTheApplicationsFolder()
     {
-        AppPaths.ConfigurationDirectory("klosezilla").Should().EndWith($"{Path.DirectorySeparatorChar}klosezilla");
-        AppPaths.DataDirectory("klosezilla").Should().EndWith($"{Path.DirectorySeparatorChar}klosezilla");
-        AppPaths.CacheDirectory("klosezilla").Should().Contain("klosezilla");
+        AppPaths.ConfigurationDirectory("sample-app").Should().EndWith($"{Path.DirectorySeparatorChar}sample-app");
+        AppPaths.DataDirectory("sample-app").Should().EndWith($"{Path.DirectorySeparatorChar}sample-app");
+        AppPaths.CacheDirectory("sample-app").Should().Contain("sample-app");
     }
 
     [Fact]

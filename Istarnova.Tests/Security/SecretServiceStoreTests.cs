@@ -30,7 +30,7 @@ public sealed class SecretServiceStoreTests : IDisposable
 
     [Fact]
     public void EntryName_ShouldMatchKwalletsEntry()
-        => new SecretServiceStore("qbittorrentremote").EntryName("tower").Should().Be("qbittorrentremote/tower");
+        => new SecretServiceStore("sample-app").EntryName("tower").Should().Be("sample-app/tower");
 
     [Fact]
     public async Task ReadAndWrite_ShouldReportNothing_WhenSecretToolIsMissing()

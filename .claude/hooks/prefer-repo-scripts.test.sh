@@ -6,7 +6,7 @@
 # Checks prefer-repo-scripts.sh against the commands it must refuse and the ones it must not break.
 #
 # The DENY block is not invented: every line is a command actually run while the hook was in place
-# and silent (in PersonalMediRecords, where it comes from). The ALLOW block is the
+# and silent. The ALLOW block is the
 # other half of the job - a hook that refuses the working habits gets switched off, and then it
 # guards nothing.
 #
@@ -38,7 +38,7 @@ check DENY '\grep -c "new Unit" UnitConfiguration.cs'
 check DENY '\grep -oP "VALUES \(" schema.sql | sort -u | tr "\n" " "'
 check DENY 'for f in $(\grep -rl "FluentSelect" .); do echo "$f"; done'
 check DENY '\grep -rl "HasData" Configurations | xargs \grep -ln "Unit"'
-check DENY '\find /home/kurokyuu/dev -name "Unit.cs" -not -path "*/obj/*"'
+check DENY '\find /home/user -name "Unit.cs" -not -path "*/obj/*"'
 check DENY '\sed -n "2377,2400p" deploy/db-init/schema.sql'
 check DENY '\cat Scripts/repo.py'
 check DENY 'awk "{print \$1}" units.csv'
@@ -69,13 +69,13 @@ check DENY 'git grep -ln "HasData"'
 # Read-only history went through git directly while repo.py owned the rest; now it has 'log'.
 check DENY 'GIT_PAGER=cat git log --oneline -4'
 check DENY 'git --no-pager log -5'
-check DENY 'GIT_PAGER=cat git -C /home/kurokyuu/dev/projects/dotnet/Istarnova log --oneline -3 -- Istarnova/Extensions/NumberExtensions.cs'
+check DENY 'GIT_PAGER=cat git -C /home/user/Istarnova log --oneline -3 -- Istarnova/Extensions/NumberExtensions.cs'
 
 echo
 echo "must keep working:"
 check ALLOW 'python3 Scripts/dotnet.py verify'
 check ALLOW 'python3 Scripts/repo.py pr 414'
-check ALLOW 'python3 /home/kurokyuu/dev/projects/dotnet/Istarnova/Scripts/repo.py status'
+check ALLOW 'python3 /home/user/Istarnova/Scripts/repo.py status'
 check ALLOW 'python3 Scripts/csharp_check.py -c config.json'
 check ALLOW 'python3 Scripts/repo.py issues | head -40'
 check ALLOW 'git status --short'
