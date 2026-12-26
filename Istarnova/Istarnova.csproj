@@ -7,7 +7,7 @@
 
     <IsPackable>true</IsPackable>
     <PackageId>Istarnova</PackageId>
-    <Description>A .NET utility library: extensions and helpers, incremental source generators ([AutoEquatable], [EnumExtras], [FileExportable], [GenerateApiController]), Base45, natural sorting, byte units, Font Awesome constants, and resources in English, German and Japanese.</Description>
+    <Description>A .NET utility library: extensions and helpers, incremental source generators ([AutoEquatable], [EnumExtras], [FileExportable], [GenerateApiController], [TypedUnion]), Base45, natural sorting, byte units, Font Awesome constants, and resources in English, German and Japanese.</Description>
     <PackageTags>extensions;source-generators;helpers;base45;localization;fontawesome</PackageTags>
   </PropertyGroup>
 

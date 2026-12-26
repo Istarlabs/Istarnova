@@ -113,7 +113,7 @@ Every .cs file must use this region-based header:
 
 ### 1. Source Generators (Roslyn-based)
 
-The project uses four incremental source generators in the `Istarnova.SourceGenerator` project (netstandard2.1):
+The project uses five incremental source generators in the `Istarnova.SourceGenerator` project (netstandard2.1):
 
 **FileExporter Generator** (`Data/FileExporter/FileExporterSourceGenerator.cs`)
 - Marks classes with `[FileExportable]` attribute
@@ -136,6 +136,13 @@ The project uses four incremental source generators in the `Istarnova.SourceGene
 - `[EnumExtras]` on an enum, `[assembly: EnumExtras<T>]` for one of another assembly
 - Adds a `partial` part to the class of NetEscapades' `[EnumExtensions]` / `[assembly: EnumExtensions<T>]` and follows its name,
   namespace and visibility; without that attribute the generator reports `EE001`
+
+**TypedUnion Generator** (`Common/Unions/TypedUnionGenerator.cs`)
+- `[TypedUnion]` on a partial struct makes it a C# 15 union that does not box: every public partial constructor with one parameter
+  is a case. Only worth it when a case is a value type; with classes only, write `union X(A, B);`
+- The compiler believes `TryGetValue` without checking it, so the answers have to be those of a built-in union, also when cases
+  overlap (`IFormattable` and `int`): the tests compare each union with a built-in twin
+- A declaration that cannot work is reported as `ISTAR002`
 
 **FileExporter attributes namespace**:
 ```csharp
