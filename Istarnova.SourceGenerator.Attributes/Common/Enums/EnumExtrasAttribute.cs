@@ -22,7 +22,7 @@ namespace Istarnova.SourceGenerator.Attributes.Common.Enums;
 ///     NetEscapades siblings (<c>GetValues()</c>, <c>ToStringFast()</c>) directly.
 /// </remarks>
 [AttributeUsage(AttributeTargets.Enum)]
-public sealed class EnumExtrasAttribute : Attribute
+public class EnumExtrasAttribute : Attribute
 {
     #region "Properties"
 

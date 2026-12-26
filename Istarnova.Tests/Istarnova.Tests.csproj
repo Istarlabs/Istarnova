@@ -30,7 +30,7 @@
     <ProjectReference Include="..\Istarnova.Export\Istarnova.Export.csproj" />
     <ProjectReference Include="..\Istarnova.Resources\Istarnova.Resources.csproj" />
     <ProjectReference Include="..\Istarnova.SourceGenerator.Attributes\Istarnova.SourceGenerator.Attributes.csproj" />
-    <ProjectReference Include="..\Istarnova.SourceGenerator\Istarnova.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" SetTargetFramework="TargetFramework=netstandard2.0" />
+    <ProjectReference Include="..\Istarnova.SourceGenerator\Istarnova.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" SetTargetFramework="TargetFramework=netstandard2.1" />
     <ProjectReference Include="..\Istarnova.EfCore\Istarnova.EfCore.csproj" />
     <ProjectReference Include="..\Istarnova.Blazor\Istarnova.Blazor.csproj" />
     <ProjectReference Include="..\Istarnova.Blazor.FluentUI\Istarnova.Blazor.FluentUI.csproj" />
