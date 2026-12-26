@@ -6,3 +6,4 @@
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
 ISTAR001 | Istarnova.FileExporter | Error | FileExporterSourceGenerator
+ISTAR002 | Istarnova.TypedUnion | Error | TypedUnionGenerator
