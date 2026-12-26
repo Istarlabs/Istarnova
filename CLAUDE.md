@@ -113,7 +113,7 @@ Every .cs file must use this region-based header:
 
 ### 1. Source Generators (Roslyn-based)
 
-The project uses three incremental source generators in the `Istarnova.SourceGenerator` project (netstandard2.0):
+The project uses four incremental source generators in the `Istarnova.SourceGenerator` project (netstandard2.0):
 
 **FileExporter Generator** (`Data/FileExporter/FileExporterSourceGenerator.cs`)
 - Marks classes with `[FileExportable]` attribute
@@ -131,6 +131,11 @@ The project uses three incremental source generators in the `Istarnova.SourceGen
 **AutoEquatable Generator** (`Data/Equatable/AutoEquatableGenerator.cs`)
 - Generates `Equals()` and `GetHashCode()` implementations
 - Uses `[AutoEquatable]` attribute
+
+**EnumExtras Generator** (`Common/Enums/EnumExtrasGenerator.cs`)
+- `[EnumExtras]` on an enum, `[assembly: EnumExtras<T>]` for one of another assembly
+- Adds a `partial` part to the class of NetEscapades' `[EnumExtensions]` / `[assembly: EnumExtensions<T>]` and follows its name,
+  namespace and visibility; without that attribute the generator reports `EE001`
 
 **FileExporter attributes namespace**:
 ```csharp
