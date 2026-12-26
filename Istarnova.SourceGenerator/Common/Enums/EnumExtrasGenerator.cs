@@ -384,7 +384,7 @@ public class EnumExtrasGenerator : IIncrementalGenerator
     }
 
     private static INamedTypeSymbol? GetForeignEnum(AttributeData attribute)
-        => attribute.AttributeClass?.TypeArguments.FirstOrDefault() is INamedTypeSymbol { TypeKind: TypeKind.Enum } enumSymbol ? enumSymbol : null;
+        => attribute.AttributeClass is { TypeArguments: [INamedTypeSymbol { TypeKind: TypeKind.Enum } enumSymbol] } ? enumSymbol : null;
 
     private static bool IsEnumExtensions(AttributeData attribute)
         => attribute.AttributeClass is { Name: EnumExtensionsAttributeName } cls &&

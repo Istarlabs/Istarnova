@@ -27,12 +27,12 @@
     <ProjectReference Include="..\Istarnova.SourceGenerator\Istarnova.SourceGenerator.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false"
-                      SetTargetFramework="TargetFramework=netstandard2.0"
+                      SetTargetFramework="TargetFramework=netstandard2.1"
                       PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\Istarnova.SourceGenerator\bin\$(Configuration)\netstandard2.0\Istarnova.SourceGenerator.dll"
+    <None Include="..\Istarnova.SourceGenerator\bin\$(Configuration)\netstandard2.1\Istarnova.SourceGenerator.dll"
           Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 

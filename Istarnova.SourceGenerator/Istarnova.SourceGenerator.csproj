@@ -1,7 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <!--
+      Not netstandard2.0, which Roslyn asks for (RS1041): it has neither System.Index nor nullable annotations. A compiler
+      running on .NET Framework cannot load this generator.
+    -->
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <NoWarn>$(NoWarn);RS1041</NoWarn>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

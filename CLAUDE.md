@@ -12,7 +12,7 @@ on PostgreSQL. English documentation, code and comments.
 - `Istarnova/` - Main library; its package also carries the resources, the attributes and the generator
 - `Istarnova.Export/` - `FileExporter` (ClosedXML, CsvHelper), a package of its own so the core stays light
 - `Istarnova.Resources/` - Localized resources (English plus 9 languages), shipped inside the `Istarnova` package
-- `Istarnova.SourceGenerator/` - Roslyn source generators (netstandard2.0)
+- `Istarnova.SourceGenerator/` - Roslyn source generators (netstandard2.1)
 - `Istarnova.SourceGenerator.Attributes/` - Attributes for generators
 - `Istarnova.EfCore/` - Base entity and configuration, audit stamping, builder extensions, repository contracts, `RepositoryLogger`
 - `Istarnova.Blazor/` - Per-circuit state, the circuit handler, `UserFacingError`, `ComponentLogger`
@@ -113,7 +113,7 @@ Every .cs file must use this region-based header:
 
 ### 1. Source Generators (Roslyn-based)
 
-The project uses four incremental source generators in the `Istarnova.SourceGenerator` project (netstandard2.0):
+The project uses four incremental source generators in the `Istarnova.SourceGenerator` project (netstandard2.1):
 
 **FileExporter Generator** (`Data/FileExporter/FileExporterSourceGenerator.cs`)
 - Marks classes with `[FileExportable]` attribute
@@ -253,7 +253,7 @@ Versions live in the `.csproj` files; `python3 Scripts/dotnet.py packages` lists
 5. Add region headers for organization (#region "Properties", etc.)
 
 ### Working with Source Generators
-- Source generators must target netstandard2.0 (required for Roslyn)
+- The source generators target netstandard2.1, against Roslyn's advice (RS1041): a compiler running on .NET Framework cannot load them
 - Use incremental generation pattern (inherit from `IIncrementalGenerator`)
 - Generated files use `.g.cs` suffix
 - Generators are referenced as analyzers in the main project with `OutputItemType="Analyzer" ReferenceOutputAssembly="false"`
