@@ -227,7 +227,7 @@ public class FileExporterSourceGenerator : IIncrementalGenerator
     private readonly record struct ClassInfo(
         string Namespace,
         string ClassName,
-        ImmutableArray<PropertyInfo> Properties);
+        EquatableArray<PropertyInfo> Properties);
 
     private readonly record struct PropertyInfo(
         string Name,

@@ -455,7 +455,9 @@ public class EnumExtrasGenerator : IIncrementalGenerator
             generateNavigation,
             generateFlagHelpers,
             members,
-            location);
+
+            // Only the diagnostic needs it, and it changes with every line added above the enum.
+            enumExtensions is null ? location : null);
     }
 
     private static MemberInfo GetMemberInfo(IFieldSymbol field)
@@ -552,7 +554,7 @@ public class EnumExtrasGenerator : IIncrementalGenerator
         bool GenerateDisplayNames,
         bool GenerateNavigation,
         bool GenerateFlagHelpers,
-        ImmutableArray<MemberInfo> Members,
+        EquatableArray<MemberInfo> Members,
         Location? Location);
 
     private readonly record struct MemberInfo(
