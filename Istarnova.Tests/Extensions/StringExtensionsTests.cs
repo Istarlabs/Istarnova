@@ -122,6 +122,11 @@ public class StringExtensionsTests
     [InlineData("mrt/ct 2 scan", "MrtCt2Scan")]
     [InlineData("---", "")]
     [InlineData("", "")]
+    [InlineData("ShelfSlot", "ShelfSlot")]
+    [InlineData("shelfSlot", "ShelfSlot")]
+    [InlineData("HTTPServer", "HttpServer")]
+    [InlineData("3D Model", "3dModel")]
+    [InlineData("Facharztüberweisung", "Facharztüberweisung")]
     [InlineData(null, "")]
     public void ToPascalCase_ShouldJoinWordsWithCapitals(string? input, string expected)
     {
@@ -135,6 +140,11 @@ public class StringExtensionsTests
     [Theory]
     [InlineData("routine check-up", "routineCheckUp")]
     [InlineData("ROUTINE CHECK-UP", "routineCheckUp")]
+    [InlineData("ShelfSlot", "shelfSlot")]
+    [InlineData("shelfSlot", "shelfSlot")]
+    [InlineData("HTTPServer", "httpServer")]
+    [InlineData("ShelfSlot\nNextLine", "shelfSlot\nnextLine")]
+    [InlineData("  routine\n- check-up", "routine\ncheckUp")]
     [InlineData(null, "")]
     public void ToCamelCase_ShouldStartLowerCase(string? input, string expected)
     {

@@ -37,6 +37,7 @@ public static partial class StringExtensions
         ///     Joins the words of the text into one, each but the first starting with a capital:
         ///     "routine check-up" becomes "routineCheckUp". Anything that is not a letter or a digit
         ///     separates two words and does not survive.
+        ///     A capital inside a word starts a new one, as in "ShelfSlot" or "HTTPServer".
         /// </summary>
         /// <returns>Returns the text in camelCase, or an empty string when there is nothing to convert.</returns>
         public string ToCamelCase()
@@ -73,6 +74,7 @@ public static partial class StringExtensions
         ///     Joins the words of the text into one, each starting with a capital: "routine check-up"
         ///     becomes "RoutineCheckUp". Anything that is not a letter or a digit separates two words and
         ///     does not survive.
+        ///     A capital inside a word starts a new one, as in "ShelfSlot" or "HTTPServer".
         /// </summary>
         /// <remarks>
         ///     Letters keep their alphabet: "Facharztüberweisung" stays as it is, umlauts and all. Where
@@ -315,15 +317,19 @@ public static partial class StringExtensions
     {
         var written = 0;
         var startOfWord = upperFirst;
+        var wordStarted = false;
 
-        foreach (var character in text)
+        for (var index = 0; index < text.Length; index++)
         {
+            var character = text[index];
+
             if (char.IsLetterOrDigit(character))
             {
-                destination[written++] = startOfWord
+                destination[written++] = startOfWord || StartsWord(text, index)
                     ? char.ToUpperInvariant(character)
                     : char.ToLowerInvariant(character);
                 startOfWord = false;
+                wordStarted = true;
 
                 continue;
             }
@@ -334,11 +340,13 @@ public static partial class StringExtensions
             {
                 destination[written++] = character;
                 startOfWord = upperFirst;
+                wordStarted = false;
 
                 continue;
             }
 
-            startOfWord = true;
+            // A separator in front of the first word does not make it the second one.
+            startOfWord = upperFirst || wordStarted;
         }
 
         return written;
