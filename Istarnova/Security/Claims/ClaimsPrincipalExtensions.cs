@@ -10,6 +10,7 @@
 
 #region "Usings"
 
+using System.Globalization;
 using System.Security.Claims;
 using Istarnova.Resources;
 
@@ -101,7 +102,7 @@ public static partial class ClaimsPrincipalExtensions
             ArgumentNullException.ThrowIfNull(principal);
 
             var expiresAtClaim = principal.FindFirst(ClaimTypes.Expiration);
-            if (expiresAtClaim != null && DateTimeOffset.TryParse(expiresAtClaim.Value, out var expiresAt))
+            if (DateTimeOffset.TryParse(expiresAtClaim?.Value, CultureInfo.InvariantCulture, out var expiresAt))
             {
                 return expiresAt;
             }
