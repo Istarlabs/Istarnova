@@ -30,7 +30,7 @@ public class AutoEquatableGenerator : IIncrementalGenerator
 {
     #region "Constants"
 
-    private const string AutoEquatableAttributeFullName =
+    internal const string AutoEquatableAttributeFullName =
         "Istarnova.SourceGenerator.Attributes.Data.Equatable.AutoEquatableAttribute";
 
     private const string GuidFullName = "System.Guid";
@@ -292,7 +292,7 @@ public class AutoEquatableGenerator : IIncrementalGenerator
             : [];
     }
 
-    private static string? GetKeyPropertiesFromAttribute(AttributeData attribute)
+    internal static string? GetKeyPropertiesFromAttribute(AttributeData attribute)
     {
         foreach (var namedArg in attribute.NamedArguments)
         {
