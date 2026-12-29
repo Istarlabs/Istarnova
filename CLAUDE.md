@@ -124,9 +124,11 @@ The project uses five incremental source generators in the `Istarnova.SourceGene
 - Generated files: `<ClassName>_FileExporter.g.cs`
 
 **Controller Generator** (`Controller/ControllerSourceGenerator.cs`)
-- Generates API controllers from classes marked with `[GenerateApiController]`
-- Uses static methods and pattern matching for improved clarity
-- Simplifies controller scaffolding
+- `[GenerateApiController]` on a repository interface (`IRepository<T, TKey>` or one of the same shape) generates the controller, the
+  DTOs and the mappers; `[Authorize]` unless `AuthRequired = false`
+- The key goes into the route (`{id}`, `{key1}/{key2}`), an update loads the entity by it and copies the DTO over. The key properties come
+  from `[AutoEquatable(KeyProperties = ...)]`, the parameter names or `Id` / `<Entity>Id`; without them there is no `PUT`
+- A method that cannot become an endpoint is left out, and a comment in the generated controller says why
 
 **AutoEquatable Generator** (`Data/Equatable/AutoEquatableGenerator.cs`)
 - Generates `Equals()` and `GetHashCode()` implementations
