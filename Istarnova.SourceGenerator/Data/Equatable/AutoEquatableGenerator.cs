@@ -248,7 +248,9 @@ public class AutoEquatableGenerator : IIncrementalGenerator
             isPartial,
             generateOperators,
             keyProperties,
-            classSymbol.Locations.FirstOrDefault());
+
+            // Only the diagnostics need it, and it changes with every line added above the class.
+            isPartial && !keyProperties.IsEmpty ? null : classSymbol.Locations.FirstOrDefault());
     }
 
     private static bool GetGenerateOperatorsFromAttribute(AttributeData attribute)
@@ -332,7 +334,7 @@ public class AutoEquatableGenerator : IIncrementalGenerator
         string ClassName,
         bool IsPartial,
         bool GenerateOperators,
-        ImmutableArray<PropertyInfo> KeyProperties,
+        EquatableArray<PropertyInfo> KeyProperties,
         Location? Location);
 
     private readonly record struct PropertyInfo(

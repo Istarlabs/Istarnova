@@ -264,6 +264,9 @@ Versions live in the `.csproj` files; `python3 Scripts/dotnet.py packages` lists
 ### Working with Source Generators
 - The source generators target netstandard2.1, against Roslyn's advice (RS1041): a compiler running on .NET Framework cannot load them
 - Use incremental generation pattern (inherit from `IIncrementalGenerator`)
+- The model a generator hands on has to equal the one of the run before, or it writes its output again after every key stroke:
+  `EquatableArray<T>` instead of `ImmutableArray<T>`, no symbols, a `Location` only when there is a diagnostic to report.
+  `GeneratorCachingTests` covers every generator; a new one needs a target in its sample
 - Generated files use `.g.cs` suffix
 - Generators are referenced as analyzers in the main project with `OutputItemType="Analyzer" ReferenceOutputAssembly="false"`
 

@@ -838,11 +838,11 @@ public class ControllerSourceGenerator : IIncrementalGenerator
         string EntityName,
         string EntityNamespace,
         ControllerConfig Config,
-        ImmutableArray<MethodInfo> Methods,
+        EquatableArray<MethodInfo> Methods,
         MethodInfo? KeyMethod,
-        ImmutableArray<string> RouteKeys,
+        EquatableArray<string> RouteKeys,
         bool IsKeyKnown,
-        ImmutableArray<EntityPropertyInfo> EntityProperties);
+        EquatableArray<EntityPropertyInfo> EntityProperties);
 
     private readonly record struct ControllerConfig(
         string? Route,
@@ -853,7 +853,7 @@ public class ControllerSourceGenerator : IIncrementalGenerator
         string Name,
         string ActionName,
         bool IsGenericOrByReference,
-        ImmutableArray<ParameterInfo> Parameters,
+        EquatableArray<ParameterInfo> Parameters,
         ReturnTypeInfo ReturnType)
     {
         /// <summary>
