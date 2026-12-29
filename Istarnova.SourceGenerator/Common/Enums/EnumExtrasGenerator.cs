@@ -11,8 +11,10 @@
 #region "Usings"
 
 using System.Collections.Immutable;
+using System.ComponentModel;
 using System.Text;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 #endregion
@@ -38,6 +40,20 @@ public class EnumExtrasGenerator : IIncrementalGenerator
         "Istarnova.SourceGenerator.Attributes.Common.Enums.EnumExtrasAttribute";
 
     private const string ForeignEnumExtrasAttributeFullName = EnumExtrasAttributeFullName + "`1";
+
+    // Attributes matched by their simple name, wherever they are declared.
+    private const string DescriptionAttributeName = nameof(DescriptionAttribute);
+    private const string DisplayAttributeName = "DisplayAttribute";
+    private const string FlagsAttributeName = nameof(FlagsAttribute);
+    private const string LocalizedDescriptionAttributeName = "LocalizedDescriptionAttribute";
+
+    // Named arguments of [Display], [EnumExtensions] and [EnumExtras].
+    private const string DisplayNameArgument = "Name";
+    private const string ExtensionClassNameArgument = "ExtensionClassName";
+    private const string ExtensionClassNamespaceArgument = "ExtensionClassNamespace";
+    private const string GenerateDisplayNamesArgument = "GenerateDisplayNames";
+    private const string GenerateFlagHelpersArgument = "GenerateFlagHelpers";
+    private const string GenerateNavigationArgument = "GenerateNavigation";
 
     #endregion
 
@@ -83,20 +99,21 @@ public class EnumExtrasGenerator : IIncrementalGenerator
 
     private static void AppendDisplayList(StringBuilder sb, EnumInfo info)
     {
-        sb.AppendLine("    /// <summary>Key/display-name pairs for all values (UI dropdowns).</summary>");
-        sb.AppendLine($"    public static EnumKeyValue<{info.EnumFullName}>[] GetDisplayList()");
-        sb.AppendLine("    {");
-        sb.AppendLine("        var values = GetValues();");
-        sb.AppendLine($"        var result = new EnumKeyValue<{info.EnumFullName}>[values.Length];");
-        sb.AppendLine("        for (var i = 0; i < values.Length; i++)");
-        sb.AppendLine("        {");
-        sb.AppendLine(
-            $"            result[i] = new EnumKeyValue<{info.EnumFullName}>(values[i], values[i].GetDisplayName());");
-        sb.AppendLine("        }");
-        sb.AppendLine();
-        sb.AppendLine("        return result;");
-        sb.AppendLine("    }");
-        sb.AppendLine();
+        sb.AppendLine($$"""
+                /// <summary>Key/display-name pairs for all values (UI dropdowns).</summary>
+                public static EnumKeyValue<{{info.EnumFullName}}>[] GetDisplayList()
+                {
+                    var values = GetValues();
+                    var result = new EnumKeyValue<{{info.EnumFullName}}>[values.Length];
+                    for (var i = 0; i < values.Length; i++)
+                    {
+                        result[i] = new EnumKeyValue<{{info.EnumFullName}}>(values[i], values[i].GetDisplayName());
+                    }
+
+                    return result;
+                }
+
+            """);
     }
 
     private static void AppendDisplayName(
@@ -111,14 +128,18 @@ public class EnumExtrasGenerator : IIncrementalGenerator
         // No explicit display metadata anywhere -> delegate straight to the NetEscapades sibling.
         if (!hasExplicit)
         {
-            sb.AppendLine($"    public static string GetDisplayName(this {info.EnumFullName} value)");
-            sb.AppendLine("        => value.ToStringFast();");
-            sb.AppendLine();
+            sb.AppendLine($$"""
+                    public static string GetDisplayName(this {{info.EnumFullName}} value)
+                        => value.ToStringFast();
+
+                """);
             return;
         }
 
-        sb.AppendLine($"    public static string GetDisplayName(this {info.EnumFullName} value) => value switch");
-        sb.AppendLine("    {");
+        sb.AppendLine($$"""
+                public static string GetDisplayName(this {{info.EnumFullName}} value) => value switch
+                {
+            """);
 
         foreach (var member in info.Members)
         {
@@ -129,157 +150,172 @@ public class EnumExtrasGenerator : IIncrementalGenerator
                 case DisplayKind.Localized:
                     var field = resourceManagerFieldByType[member.ResourceTypeFullName!];
                     sb.AppendLine(
-                        $"        {memberRef} => {field}.GetString(\"{Escape(member.DisplayText!)}\") ?? nameof({memberRef}),");
+                        $"        {memberRef} => {field}.GetString({SymbolDisplay.FormatLiteral(member.DisplayText!, true)}) ?? nameof({memberRef}),");
                     break;
 
                 case DisplayKind.Literal:
-                    sb.AppendLine($"        {memberRef} => \"{Escape(member.DisplayText!)}\",");
+                    sb.AppendLine($"        {memberRef} => {SymbolDisplay.FormatLiteral(member.DisplayText!, true)},");
                     break;
 
                 // NameOnly members fall through to the default arm.
             }
         }
 
-        sb.AppendLine("        _ => value.ToStringFast(),");
-        sb.AppendLine("    };");
-        sb.AppendLine();
+        sb.AppendLine("""
+                    _ => value.ToStringFast(),
+                };
+
+            """);
     }
 
     private static void AppendFlagHelpers(StringBuilder sb, EnumInfo info)
     {
-        sb.AppendLine("    /// <summary>Combines multiple flags into a single value.</summary>");
-        sb.AppendLine($"    public static {info.EnumFullName} CombineFlags(params {info.EnumFullName}[] values)");
-        sb.AppendLine("    {");
-        sb.AppendLine("        long combined = 0;");
-        sb.AppendLine("        foreach (var value in values)");
-        sb.AppendLine("        {");
-        sb.AppendLine("            combined |= (long)value;");
-        sb.AppendLine("        }");
-        sb.AppendLine();
-        sb.AppendLine($"        return ({info.EnumFullName})combined;");
-        sb.AppendLine("    }");
-        sb.AppendLine();
-        sb.AppendLine("    /// <summary>Splits a combined flags value into its individual set flags.</summary>");
-        sb.AppendLine($"    public static {info.EnumFullName}[] GetFlags(this {info.EnumFullName} value)");
-        sb.AppendLine("    {");
-        sb.AppendLine($"        var result = new global::System.Collections.Generic.List<{info.EnumFullName}>();");
-        sb.AppendLine("        var combined = (long)value;");
-        sb.AppendLine("        foreach (var candidate in GetValues())");
-        sb.AppendLine("        {");
-        sb.AppendLine("            var flag = (long)candidate;");
-        sb.AppendLine("            if (flag != 0 && (combined & flag) == flag)");
-        sb.AppendLine("            {");
-        sb.AppendLine("                result.Add(candidate);");
-        sb.AppendLine("            }");
-        sb.AppendLine("        }");
-        sb.AppendLine();
-        sb.AppendLine("        return result.ToArray();");
-        sb.AppendLine("    }");
-        sb.AppendLine();
+        sb.AppendLine($$"""
+                /// <summary>Combines multiple flags into a single value.</summary>
+                public static {{info.EnumFullName}} CombineFlags(params {{info.EnumFullName}}[] values)
+                {
+                    long combined = 0;
+                    foreach (var value in values)
+                    {
+                        combined |= (long)value;
+                    }
+
+                    return ({{info.EnumFullName}})combined;
+                }
+
+                /// <summary>Splits a combined flags value into its individual set flags.</summary>
+                public static {{info.EnumFullName}}[] GetFlags(this {{info.EnumFullName}} value)
+                {
+                    var result = new global::System.Collections.Generic.List<{{info.EnumFullName}}>();
+                    var combined = (long)value;
+                    foreach (var candidate in GetValues())
+                    {
+                        var flag = (long)candidate;
+                        if (flag != 0 && (combined & flag) == flag)
+                        {
+                            result.Add(candidate);
+                        }
+                    }
+
+                    return result.ToArray();
+                }
+
+            """);
     }
 
     private static void AppendNavigation(StringBuilder sb, EnumInfo info)
     {
-        sb.AppendLine("    /// <summary>Next value in declaration order (circular).</summary>");
-        sb.AppendLine($"    public static {info.EnumFullName} GetNext(this {info.EnumFullName} value)");
-        sb.AppendLine("    {");
-        sb.AppendLine("        var values = GetValues();");
-        sb.AppendLine("        var index = global::System.Array.IndexOf(values, value);");
-        sb.AppendLine("        return index < 0 ? default : values[(index + 1) % values.Length];");
-        sb.AppendLine("    }");
-        sb.AppendLine();
-        sb.AppendLine("    /// <summary>Previous value in declaration order (circular).</summary>");
-        sb.AppendLine($"    public static {info.EnumFullName} GetPrevious(this {info.EnumFullName} value)");
-        sb.AppendLine("    {");
-        sb.AppendLine("        var values = GetValues();");
-        sb.AppendLine("        var index = global::System.Array.IndexOf(values, value);");
-        sb.AppendLine("        return index < 0 ? default : values[index == 0 ? values.Length - 1 : index - 1];");
-        sb.AppendLine("    }");
-        sb.AppendLine();
+        sb.AppendLine($$"""
+                /// <summary>Next value in declaration order (circular).</summary>
+                public static {{info.EnumFullName}} GetNext(this {{info.EnumFullName}} value)
+                {
+                    var values = GetValues();
+                    var index = global::System.Array.IndexOf(values, value);
+                    return index < 0 ? default : values[(index + 1) % values.Length];
+                }
+
+                /// <summary>Previous value in declaration order (circular).</summary>
+                public static {{info.EnumFullName}} GetPrevious(this {{info.EnumFullName}} value)
+                {
+                    var values = GetValues();
+                    var index = global::System.Array.IndexOf(values, value);
+                    return index < 0 ? default : values[index == 0 ? values.Length - 1 : index - 1];
+                }
+
+            """);
     }
 
     private static void AppendNumericHelpers(StringBuilder sb, EnumInfo info)
     {
-        sb.AppendLine("    /// <summary>Underlying value as <see cref=\"long\"/>.</summary>");
-        sb.AppendLine($"    public static long ToInt64(this {info.EnumFullName} value) => (long)value;");
-        sb.AppendLine();
-        sb.AppendLine("    /// <summary>Underlying value as an uppercase hexadecimal string (no prefix).</summary>");
-        sb.AppendLine(
-            $"    public static string ToHexString(this {info.EnumFullName} value) => ((long)value).ToString(\"X\");");
+        sb.AppendLine($$"""
+                /// <summary>Underlying value as <see cref="long"/>.</summary>
+                public static long ToInt64(this {{info.EnumFullName}} value) => (long)value;
+
+                /// <summary>Underlying value as an uppercase hexadecimal string (no prefix).</summary>
+                public static string ToHexString(this {{info.EnumFullName}} value) => ((long)value).ToString("X");
+            """);
     }
 
     private static void AppendTryGetByValue(StringBuilder sb, EnumInfo info)
     {
-        sb.AppendLine("    /// <summary>The member with this underlying value; false where no member has it.</summary>");
-        sb.AppendLine($"    public static bool TryGetByValue(long value, out {info.EnumFullName} result)");
-        sb.AppendLine("    {");
-        sb.AppendLine("        switch (value)");
-        sb.AppendLine("        {");
+        sb.AppendLine($$"""
+                /// <summary>The member with this underlying value; false where no member has it.</summary>
+                public static bool TryGetByValue(long value, out {{info.EnumFullName}} result)
+                {
+                    switch (value)
+                    {
+            """);
 
         // Aliases share a value, and a switch refuses a duplicate label: the first declared member wins.
         foreach (var member in info.Members.GroupBy(m => m.Value).Select(g => g.First()))
         {
-            sb.AppendLine($"            case {member.Value}L:");
-            sb.AppendLine($"                result = {info.EnumFullName}.{member.Name};");
-            sb.AppendLine("                return true;");
+            sb.AppendLine($$"""
+                            case {{member.Value}}L:
+                                result = {{info.EnumFullName}}.{{member.Name}};
+                                return true;
+                """);
         }
 
-        sb.AppendLine("        }");
-        sb.AppendLine();
-        sb.AppendLine("        result = default;");
-        sb.AppendLine("        return false;");
-        sb.AppendLine("    }");
-        sb.AppendLine();
-        sb.AppendLine("    /// <summary>As the <see cref=\"long\"/> overload; a missing value has no member.</summary>");
-        sb.AppendLine($"    public static bool TryGetByValue(long? value, out {info.EnumFullName} result)");
-        sb.AppendLine("    {");
-        sb.AppendLine("        result = default;");
-        sb.AppendLine("        return value is { } number && TryGetByValue(number, out result);");
-        sb.AppendLine("    }");
-        sb.AppendLine();
-        sb.AppendLine("    /// <summary>As the <see cref=\"long\"/> overload.</summary>");
-        sb.AppendLine($"    public static bool TryGetByValue(int value, out {info.EnumFullName} result)");
-        sb.AppendLine("        => TryGetByValue((long)value, out result);");
-        sb.AppendLine();
-        sb.AppendLine("    /// <summary>As the <see cref=\"long\"/> overload; a missing value has no member.</summary>");
-        sb.AppendLine($"    public static bool TryGetByValue(int? value, out {info.EnumFullName} result)");
-        sb.AppendLine("        => TryGetByValue((long?)value, out result);");
-        sb.AppendLine();
+        sb.AppendLine($$"""
+                    }
+
+                    result = default;
+                    return false;
+                }
+
+                /// <summary>As the <see cref="long"/> overload; a missing value has no member.</summary>
+                public static bool TryGetByValue(long? value, out {{info.EnumFullName}} result)
+                {
+                    result = default;
+                    return value is { } number && TryGetByValue(number, out result);
+                }
+
+                /// <summary>As the <see cref="long"/> overload.</summary>
+                public static bool TryGetByValue(int value, out {{info.EnumFullName}} result)
+                    => TryGetByValue((long)value, out result);
+
+                /// <summary>As the <see cref="long"/> overload; a missing value has no member.</summary>
+                public static bool TryGetByValue(int? value, out {{info.EnumFullName}} result)
+                    => TryGetByValue((long?)value, out result);
+
+            """);
     }
 
     private static void AppendTryParseByDisplayName(StringBuilder sb, EnumInfo info)
     {
-        sb.AppendLine("    /// <summary>Reverse lookup from a display name to the enum value.</summary>");
-        sb.AppendLine(
-            $"    public static bool TryParseByDisplayName(string? displayName, out {info.EnumFullName} result, " +
-            "global::System.StringComparison comparison = global::System.StringComparison.OrdinalIgnoreCase)");
-        sb.AppendLine("    {");
-        sb.AppendLine("        result = default;");
-        sb.AppendLine("        if (string.IsNullOrWhiteSpace(displayName))");
-        sb.AppendLine("        {");
-        sb.AppendLine("            return false;");
-        sb.AppendLine("        }");
-        sb.AppendLine();
-        sb.AppendLine("        foreach (var pair in GetDisplayList())");
-        sb.AppendLine("        {");
-        sb.AppendLine("            if (string.Equals(pair.Value, displayName, comparison))");
-        sb.AppendLine("            {");
-        sb.AppendLine("                result = pair.Key;");
-        sb.AppendLine("                return true;");
-        sb.AppendLine("            }");
-        sb.AppendLine("        }");
-        sb.AppendLine();
-        sb.AppendLine("        return false;");
-        sb.AppendLine("    }");
-        sb.AppendLine();
+        sb.AppendLine($$"""
+                /// <summary>Reverse lookup from a display name to the enum value.</summary>
+                public static bool TryParseByDisplayName(string? displayName, out {{info.EnumFullName}} result, global::System.StringComparison comparison = global::System.StringComparison.OrdinalIgnoreCase)
+                {
+                    result = default;
+                    if (string.IsNullOrWhiteSpace(displayName))
+                    {
+                        return false;
+                    }
+
+                    foreach (var pair in GetDisplayList())
+                    {
+                        if (string.Equals(pair.Value, displayName, comparison))
+                        {
+                            result = pair.Key;
+                            return true;
+                        }
+                    }
+
+                    return false;
+                }
+
+            """);
     }
 
     private static void AppendValuesDescending(StringBuilder sb, EnumInfo info)
     {
-        sb.AppendLine("    /// <summary>The members from the highest underlying value down; an alias appears once.</summary>");
-        sb.AppendLine($"    public static {info.EnumFullName}[] GetValuesDescending()");
-        sb.AppendLine($"        => new {info.EnumFullName}[]");
-        sb.AppendLine("        {");
+        sb.AppendLine($$"""
+                /// <summary>The members from the highest underlying value down; an alias appears once.</summary>
+                public static {{info.EnumFullName}}[] GetValuesDescending()
+                    => new {{info.EnumFullName}}[]
+                    {
+            """);
 
         // Aliases share a value: the first declared member stands for all of them, as in TryGetByValue.
         foreach (var member in info.Members.GroupBy(m => m.Value).Select(g => g.First()).OrderByDescending(m => m.Value))
@@ -287,28 +323,29 @@ public class EnumExtrasGenerator : IIncrementalGenerator
             sb.AppendLine($"            {info.EnumFullName}.{member.Name},");
         }
 
-        sb.AppendLine("        };");
-        sb.AppendLine();
-    }
+        sb.AppendLine("""
+                    };
 
-    private static string Escape(string value)
-        => value.Replace("\\", @"\\").Replace("\"", "\\\"");
+            """);
+    }
 
     private static string GenerateExtensions(EnumInfo info)
     {
         var sb = new StringBuilder();
 
-        sb.AppendLine("// <auto-generated />");
-        sb.AppendLine("#nullable enable");
-        sb.AppendLine("#pragma warning disable // Obsolete members of an enum, which nobody can change here");
-        sb.AppendLine();
-        sb.AppendLine("using Istarnova.Common.Enums;");
-        sb.AppendLine();
-        sb.AppendLine(GeneratedNamespace.Declaration(info.Namespace));
-        sb.AppendLine();
-        sb.AppendLine("// Second partial part of the class NetEscapades already emits, which says whether it is public or internal.");
-        sb.AppendLine($"static partial class {info.ClassName}");
-        sb.AppendLine("{");
+        sb.AppendLine($$"""
+            // <auto-generated />
+            #nullable enable
+            #pragma warning disable // Obsolete members of an enum, which nobody can change here
+
+            using Istarnova.Common.Enums;
+
+            {{GeneratedNamespace.Declaration(info.Namespace)}}
+
+            // Second partial part of the class NetEscapades already emits, which says whether it is public or internal.
+            static partial class {{info.ClassName}}
+            {
+            """);
 
         // Cached ResourceManager fields, one per distinct resource type used by localized members.
         var resourceTypes = info.Members
@@ -395,11 +432,11 @@ public class EnumExtrasGenerator : IIncrementalGenerator
 
     private static EnumInfo GetEnumInfo(INamedTypeSymbol enumSymbol, AttributeData attribute, AttributeData? enumExtensions, Location? location)
     {
-        var isFlags = enumSymbol.GetAttributes().Any(a => a.AttributeClass?.Name == "FlagsAttribute");
+        var isFlags = enumSymbol.GetAttributes().Any(a => a.AttributeClass?.Name == FlagsAttributeName);
 
-        var generateDisplayNames = GetNamedArgument(attribute, "GenerateDisplayNames") is not false;
-        var generateNavigation = GetNamedArgument(attribute, "GenerateNavigation") is not false;
-        var generateFlagHelpers = GetNamedArgument(attribute, "GenerateFlagHelpers") is not false;
+        var generateDisplayNames = GetNamedArgument(attribute, GenerateDisplayNamesArgument) is not false;
+        var generateNavigation = GetNamedArgument(attribute, GenerateNavigationArgument) is not false;
+        var generateFlagHelpers = GetNamedArgument(attribute, GenerateFlagHelpersArgument) is not false;
 
         var members = enumSymbol.GetMembers()
             .OfType<IFieldSymbol>()
@@ -408,8 +445,8 @@ public class EnumExtrasGenerator : IIncrementalGenerator
             .ToImmutableArray();
 
         return new EnumInfo(
-            GetNamedArgument(enumExtensions, "ExtensionClassNamespace") as string ?? GeneratedNamespace.Of(enumSymbol),
-            GetNamedArgument(enumExtensions, "ExtensionClassName") as string ?? $"{enumSymbol.Name}Extensions",
+            GetNamedArgument(enumExtensions, ExtensionClassNamespaceArgument) as string ?? GeneratedNamespace.Of(enumSymbol),
+            GetNamedArgument(enumExtensions, ExtensionClassNameArgument) as string ?? $"{enumSymbol.Name}Extensions",
             enumSymbol.Name,
             enumSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
             enumExtensions is { },
@@ -436,7 +473,7 @@ public class EnumExtrasGenerator : IIncrementalGenerator
             {
                 // [LocalizedDescription(key, resourceType)] -> runtime, culture-aware resolution.
                 // Matched by simple name to stay decoupled from the consumer's namespace.
-                case "LocalizedDescriptionAttribute" when attribute.ConstructorArguments.Length >= 2:
+                case LocalizedDescriptionAttributeName when attribute.ConstructorArguments.Length >= 2:
                 {
                     var key = attribute.ConstructorArguments[0].Value as string;
 
@@ -454,10 +491,9 @@ public class EnumExtrasGenerator : IIncrementalGenerator
                     break;
                 }
                 // [Display(Name = "...")] -> compile-time literal.
-                case "DisplayAttribute":
+                case DisplayAttributeName:
                 {
-                    var name = attribute.NamedArguments
-                        .FirstOrDefault(a => a.Key == "Name").Value.Value as string;
+                    var name = GetNamedArgument(attribute, DisplayNameArgument) as string;
 
                     if (!string.IsNullOrEmpty(name))
                     {
@@ -467,7 +503,7 @@ public class EnumExtrasGenerator : IIncrementalGenerator
                     break;
                 }
                 // [Description("...")] -> compile-time literal.
-                case "DescriptionAttribute" when attribute.ConstructorArguments.Length >= 1:
+                case DescriptionAttributeName when attribute.ConstructorArguments.Length >= 1:
                 {
                     var description = attribute.ConstructorArguments[0].Value as string;
 
