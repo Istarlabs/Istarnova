@@ -13,6 +13,10 @@ namespace Istarnova.Tests.SourceGenerator.Enums;
 public class EnumExtrasGeneratorTests
 {
     [Fact]
+    public void GetDisplayName_ShouldKeepTheDescription_WhenItContainsSpecialCharacters()
+        => SpecialCharacterEnum.Special.GetDisplayName().Should().Be("A \"quoted\" back\\slash\nand {braces}");
+
+    [Fact]
     public void GetValuesDescending_ShouldListTheHighestValueFirst_AndAnAliasOnce()
     {
         // Act
