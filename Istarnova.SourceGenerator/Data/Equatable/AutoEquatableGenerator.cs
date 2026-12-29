@@ -12,6 +12,7 @@
 
 using System.Collections.Immutable;
 using System.Text;
+using Istarnova.Extensions;
 using Istarnova.SourceGenerator.Common;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -273,9 +274,9 @@ public class AutoEquatableGenerator : IIncrementalGenerator
             .Where(p => p.DeclaredAccessibility == Accessibility.Public && p.GetMethod is { })
             .ToList();
 
-        if (!string.IsNullOrWhiteSpace(explicitKeys))
+        if (explicitKeys.NotEmptyOrWhiteSpace())
         {
-            var keyNames = new HashSet<string>(explicitKeys!.Split(',').Select(k => k.Trim()));
+            var keyNames = new HashSet<string>(explicitKeys.Split(',').Select(k => k.Trim()));
 
             return
             [

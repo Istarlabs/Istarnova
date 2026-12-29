@@ -13,6 +13,7 @@
 using System.Collections.Immutable;
 using System.ComponentModel;
 using System.Text;
+using Istarnova.Extensions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -479,14 +480,14 @@ public class EnumExtrasGenerator : IIncrementalGenerator
                 {
                     var key = attribute.ConstructorArguments[0].Value as string;
 
-                    if (!string.IsNullOrEmpty(key) &&
+                    if (key.NotEmpty() &&
                         attribute.ConstructorArguments[1].Value is INamedTypeSymbol resourceType)
                     {
                         return new(
                             field.Name,
                             value,
                             DisplayKind.Localized,
-                            key!,
+                            key,
                             resourceType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
                     }
 
@@ -497,9 +498,9 @@ public class EnumExtrasGenerator : IIncrementalGenerator
                 {
                     var name = GetNamedArgument(attribute, DisplayNameArgument) as string;
 
-                    if (!string.IsNullOrEmpty(name))
+                    if (name.NotEmpty())
                     {
-                        return new(field.Name, value, DisplayKind.Literal, name!, null);
+                        return new(field.Name, value, DisplayKind.Literal, name, null);
                     }
 
                     break;
@@ -509,9 +510,9 @@ public class EnumExtrasGenerator : IIncrementalGenerator
                 {
                     var description = attribute.ConstructorArguments[0].Value as string;
 
-                    if (!string.IsNullOrEmpty(description))
+                    if (description.NotEmpty())
                     {
-                        return new(field.Name, value, DisplayKind.Literal, description!, null);
+                        return new(field.Name, value, DisplayKind.Literal, description, null);
                     }
 
                     break;

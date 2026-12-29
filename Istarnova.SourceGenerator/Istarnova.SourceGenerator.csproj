@@ -26,6 +26,11 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" PrivateAssets="all" />
   </ItemGroup>
 
+  <!-- Source shared with Istarnova, so it has to compile for netstandard2.1. A reference to Istarnova would be circular. -->
+  <ItemGroup>
+    <Compile Include="..\Istarnova.Shared\**\*.cs" LinkBase="Shared" />
+  </ItemGroup>
+
   <ItemGroup>
     <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
     <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />

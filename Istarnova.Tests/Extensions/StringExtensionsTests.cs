@@ -162,6 +162,7 @@ public class StringExtensionsTests
     [InlineData("routine check-up", "routine_check_up")]
     [InlineData("  ROUTINE  check-up  ", "routine_check_up")]
     [InlineData("---", "")]
+    [InlineData("ShelfSlot", "shelf_slot")]
     [InlineData(null, "")]
     public void ToSnakeCase_ShouldDelimitWordsWithUnderscores(string? input, string expected)
     {
@@ -174,6 +175,7 @@ public class StringExtensionsTests
 
     [Theory]
     [InlineData("routine check-up", "ROUTINE_CHECK_UP")]
+    [InlineData("ShelfSlot", "SHELF_SLOT")]
     [InlineData(null, "")]
     public void ToConstantCase_ShouldUpperCaseAndDelimit(string? input, string expected)
     {
@@ -187,6 +189,15 @@ public class StringExtensionsTests
     [Theory]
     [InlineData("routine check-up", "routine-check-up")]
     [InlineData("Routine  Check Up", "routine-check-up")]
+    [InlineData("ROUTINE CHECK UP", "routine-check-up")]
+    [InlineData("ShelfSlot", "shelf-slot")]
+    [InlineData("shelfSlot Label\nNextLine", "shelf-slot-label\nnext-line")]
+    [InlineData("HTTPServer", "http-server")]
+    [InlineData("ReadXML", "read-xml")]
+    [InlineData("Base45Encoder", "base45-encoder")]
+    [InlineData("3D Model", "3d-model")]
+    [InlineData("ÜberweisungÄndern", "überweisung-ändern")]
+    [InlineData("aBcDeF", "a-bc-de-f")]
     [InlineData(null, "")]
     public void ToKebabCase_ShouldDelimitWordsWithHyphens(string? input, string expected)
     {
@@ -197,8 +208,22 @@ public class StringExtensionsTests
         result.Should().Be(expected);
     }
 
+    [Fact]
+    public void ToKebabCase_ShouldHoldEveryHyphen_WhenEveryLetterButOneStartsAWord()
+    {
+        // Arrange - longer than the buffer on the stack, and nearly as many hyphens as letters.
+        var input = string.Concat(Enumerable.Repeat("aB", 1000));
+
+        // Act
+        var result = input.ToKebabCase();
+
+        // Assert
+        result.Should().Be($"a-{string.Join('-', Enumerable.Repeat("ba", 999))}-b");
+    }
+
     [Theory]
     [InlineData("routine check-up", "ROUTINE-CHECK-UP")]
+    [InlineData("ShelfSlot", "SHELF-SLOT")]
     [InlineData(null, "")]
     public void ToCobolCase_ShouldUpperCaseAndHyphenate(string? input, string expected)
     {
@@ -212,6 +237,7 @@ public class StringExtensionsTests
     [Theory]
     [InlineData("routine check-up", "Routine-Check-Up")]
     [InlineData("  ROUTINE check up", "Routine-Check-Up")]
+    [InlineData("shelfSlot HTTPServer", "Shelf-Slot-Http-Server")]
     [InlineData(null, "")]
     public void ToTrainCase_ShouldCapitaliseEveryWord(string? input, string expected)
     {
