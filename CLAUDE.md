@@ -13,6 +13,9 @@ on PostgreSQL. English documentation, code and comments.
 - `Istarnova.Export/` - `FileExporter` (ClosedXML, CsvHelper), a package of its own so the core stays light
 - `Istarnova.Resources/` - Localized resources (English plus 9 languages), shipped inside the `Istarnova` package
 - `Istarnova.SourceGenerator/` - Roslyn source generators (netstandard2.1)
+- `Istarnova.Shared/` - No project: source files that `Istarnova` and `Istarnova.SourceGenerator` both compile, because a reference would be
+  circular. A file in it has to compile for netstandard2.1. A helper the generators need moves here from `Istarnova/` (as a `partial`
+  part of its class, same namespace) instead of being written again
 - `Istarnova.SourceGenerator.Attributes/` - Attributes for generators
 - `Istarnova.EfCore/` - Base entity and configuration, audit stamping, builder extensions, repository contracts, `RepositoryLogger`
 - `Istarnova.Blazor/` - Per-circuit state, the circuit handler, `UserFacingError`, `ComponentLogger`

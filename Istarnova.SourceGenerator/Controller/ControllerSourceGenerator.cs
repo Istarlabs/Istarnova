@@ -10,6 +10,7 @@
 
 using System.Collections.Immutable;
 using System.Text;
+using Istarnova.Extensions;
 using Istarnova.SourceGenerator.Common;
 using Istarnova.SourceGenerator.Data.Equatable;
 using Microsoft.CodeAnalysis;
@@ -120,7 +121,7 @@ public class ControllerSourceGenerator : IIncrementalGenerator
     {
         foreach (var baseInterface in interfaceSymbol.AllInterfaces.Concat([interfaceSymbol]))
         {
-            if ((baseInterface.Name.StartsWith(RepositoryInterfacePrefix) && baseInterface.TypeArguments.Length > 0) ||
+            if ((baseInterface.Name.StartsWithOrdinal(RepositoryInterfacePrefix) && baseInterface.TypeArguments.Length > 0) ||
                 baseInterface is { Name: BaseRepositoryInterfaceName, TypeArguments.Length: > 0 })
             {
                 return baseInterface.TypeArguments[0] as INamedTypeSymbol;
@@ -241,7 +242,7 @@ public class ControllerSourceGenerator : IIncrementalGenerator
     {
         var entityName = info.EntityName;
         var controllerName = $"{entityName}Controller";
-        var route = info.Config.Route ?? $"api/{ToKebabCase(entityName)}s";
+        var route = info.Config.Route ?? $"api/{entityName.ToKebabCase()}s";
         var authAttribute = info.Config.AuthRequired ? "[Authorize]" : "";
 
         var sb = new StringBuilder();
@@ -299,7 +300,7 @@ public class ControllerSourceGenerator : IIncrementalGenerator
                 // ASP.NET answers a request that two endpoints match with an error, so the second one goes by its full name.
                 if (routes.Contains($"{httpMethod} {routePath}"))
                 {
-                    routePath = ToKebabCase(method.ActionName);
+                    routePath = method.ActionName.ToKebabCase();
                 }
 
                 if (!signatures.Add($"{method.ActionName}({string.Join(", ", parameters.Select(p => p.Type))})"))
@@ -386,7 +387,7 @@ public class ControllerSourceGenerator : IIncrementalGenerator
     {
         var methodName = method.Name;
 
-        if (methodName.StartsWith("Get") || methodName.StartsWith("Search") || methodName.StartsWith("Query"))
+        if (methodName.StartsWithOrdinal("Get") || methodName.StartsWithOrdinal("Search") || methodName.StartsWithOrdinal("Query"))
         {
             return HttpGet;
         }
@@ -396,12 +397,12 @@ public class ControllerSourceGenerator : IIncrementalGenerator
             return HttpPost;
         }
 
-        if (methodName.StartsWith("Update") || methodName.StartsWith("Modify"))
+        if (methodName.StartsWithOrdinal("Update") || methodName.StartsWithOrdinal("Modify"))
         {
             return HttpPut;
         }
 
-        if (methodName.StartsWith("Delete") || methodName.StartsWith("Remove"))
+        if (methodName.StartsWithOrdinal("Delete") || methodName.StartsWithOrdinal("Remove"))
         {
             return HttpDelete;
         }
@@ -411,7 +412,7 @@ public class ControllerSourceGenerator : IIncrementalGenerator
     }
 
     private static bool IsCreate(MethodInfo method)
-        => method.Name.StartsWith("Create") || method.Name.StartsWith("Add");
+        => method.Name.StartsWithOrdinal("Create") || method.Name.StartsWithOrdinal("Add");
 
     /// <summary>
     ///     Whether the method finds or deletes the one entity with the key: <c>Get(id)</c>, <c>GetBookById(id)</c>, <c>DeleteById(id)</c>.
@@ -440,17 +441,17 @@ public class ControllerSourceGenerator : IIncrementalGenerator
             return GenerateKeyRoute(method);
         }
 
-        if (actionName.StartsWith("GetAll") && !actionName.Contains("By"))
+        if (actionName.StartsWithOrdinal("GetAll") && !actionName.Contains("By"))
         {
             return "";
         }
 
-        if (actionName.StartsWith("GetBy") || actionName.StartsWith("SearchBy"))
+        if (actionName.StartsWithOrdinal("GetBy") || actionName.StartsWithOrdinal("SearchBy"))
         {
             var suffix = ExtractSuffixFromMethodName(actionName);
-            if (!string.IsNullOrEmpty(suffix))
+            if (suffix.NotEmpty())
             {
-                return $"by-{ToKebabCase(suffix)}";
+                return $"by-{suffix.ToKebabCase()}";
             }
         }
 
@@ -463,8 +464,8 @@ public class ControllerSourceGenerator : IIncrementalGenerator
             .Replace("Search", "search")
             .Replace("By", "/by");
 
-        // A leading slash would take the endpoint out of the route of the controller.
-        var path = ToKebabCase(cleanName).TrimStart('/');
+        // A leading slash would take the endpoint out of the route of the controller, so an empty first part is left out.
+        var path = string.Join("/", cleanName.Split(['/'], StringSplitOptions.RemoveEmptyEntries).Select(part => part.ToKebabCase()));
 
         return LoadsEntity(method) && info.KeyMethod is { } keyMethod
             ? $"{GenerateKeyRoute(keyMethod)}/{path}".TrimEnd('/')
@@ -725,7 +726,7 @@ public class ControllerSourceGenerator : IIncrementalGenerator
             return false;
         }
 
-        if (namedType.OriginalDefinition.ToString().StartsWith("System.Collections"))
+        if (namedType.OriginalDefinition.ToString().StartsWithOrdinal("System.Collections"))
         {
             return true;
         }
@@ -737,7 +738,7 @@ public class ControllerSourceGenerator : IIncrementalGenerator
 
         var typeName = namedType.Name;
 
-        return typeName.EndsWith("Entity") || typeName.EndsWith("Model");
+        return typeName.EndsWithOrdinal("Entity") || typeName.EndsWithOrdinal("Model");
     }
 
     private static string GenerateMappers(InterfaceInfo info)
@@ -803,32 +804,6 @@ public class ControllerSourceGenerator : IIncrementalGenerator
                 }
             }
             """);
-
-        return sb.ToString();
-    }
-
-    private static string ToKebabCase(string input)
-    {
-        if (string.IsNullOrEmpty(input))
-        {
-            return input;
-        }
-
-        var sb = new StringBuilder();
-        sb.Append(char.ToLower(input[0]));
-
-        for (var i = 1; i < input.Length; i++)
-        {
-            if (char.IsUpper(input[i]))
-            {
-                sb.Append('-');
-                sb.Append(char.ToLower(input[i]));
-            }
-            else
-            {
-                sb.Append(input[i]);
-            }
-        }
 
         return sb.ToString();
     }

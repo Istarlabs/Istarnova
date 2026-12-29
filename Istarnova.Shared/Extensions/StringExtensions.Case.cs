@@ -45,6 +45,7 @@ public static partial class StringExtensions
         /// <summary>
         ///     Joins the words of the text with hyphens, all upper case: "routine check-up" becomes
         ///     "ROUTINE-CHECK-UP".
+        ///     A capital inside a word starts a new one, as in "ShelfSlot" or "HTTPServer".
         /// </summary>
         /// <returns>Returns the text in COBOL-CASE, or an empty string when there is nothing to convert.</returns>
         public string ToCobolCase()
@@ -53,6 +54,7 @@ public static partial class StringExtensions
         /// <summary>
         ///     Joins the words of the text with underscores, all upper case: "routine check-up" becomes
         ///     "ROUTINE_CHECK_UP".
+        ///     A capital inside a word starts a new one, as in "ShelfSlot" or "HTTPServer".
         /// </summary>
         /// <returns>Returns the text in CONSTANT_CASE, or an empty string when there is nothing to convert.</returns>
         public string ToConstantCase()
@@ -61,6 +63,7 @@ public static partial class StringExtensions
         /// <summary>
         ///     Joins the words of the text with hyphens, all lower case: "routine check-up" becomes
         ///     "routine-check-up".
+        ///     A capital inside a word starts a new one, as in "ShelfSlot" or "HTTPServer".
         /// </summary>
         /// <returns>Returns the text in kebab-case, or an empty string when there is nothing to convert.</returns>
         public string ToKebabCase()
@@ -99,6 +102,7 @@ public static partial class StringExtensions
         /// <summary>
         ///     Joins the words of the text with underscores, all lower case: "routine check-up" becomes
         ///     "routine_check_up".
+        ///     A capital inside a word starts a new one, as in "ShelfSlot" or "HTTPServer".
         /// </summary>
         /// <returns>Returns the text in snake_case, or an empty string when there is nothing to convert.</returns>
         public string ToSnakeCase()
@@ -115,6 +119,7 @@ public static partial class StringExtensions
         /// <summary>
         ///     Joins the words of the text with hyphens, each starting on a capital: "routine check-up"
         ///     becomes "Routine-Check-Up".
+        ///     A capital inside a word starts a new one, as in "ShelfSlot" or "HTTPServer".
         /// </summary>
         /// <returns>Returns the text in Train-Case, or an empty string when there is nothing to convert.</returns>
         public string ToTrainCase()
@@ -173,7 +178,8 @@ public static partial class StringExtensions
     /// <summary>
     ///     Walks the text once and puts a delimiter between its words: every letter or digit is taken
     ///     over in one case, and a run of anything else becomes a single delimiter - but only where a
-    ///     word follows, so the result neither starts nor ends with one.
+    ///     word follows, so the result neither starts nor ends with one. A capital that starts a word
+    ///     gets a delimiter too, see <see cref="StartsWord" />.
     /// </summary>
     /// <param name="text">The text to convert.</param>
     /// <param name="delimiter">The character that separates two words.</param>
@@ -185,9 +191,9 @@ public static partial class StringExtensions
             return string.Empty;
         }
 
-        // A delimiter only ever stands where at least one character was dropped, so the result stays
-        // within the input's length.
-        var buffer = text.Length <= MaxStackAlloc ? stackalloc char[text.Length] : new char[text.Length];
+        // At most one delimiter stands in front of every character.
+        var maxLength = text.Length * 2;
+        var buffer = maxLength <= MaxStackAlloc ? stackalloc char[maxLength] : new char[maxLength];
 
         return new(buffer[..WriteDelimited(text, buffer, delimiter, upperCase)]);
     }
@@ -289,10 +295,21 @@ public static partial class StringExtensions
             return string.Empty;
         }
 
-        var buffer = text.Length <= MaxStackAlloc ? stackalloc char[text.Length] : new char[text.Length];
+        var maxLength = text.Length * 2;
+        var buffer = maxLength <= MaxStackAlloc ? stackalloc char[maxLength] : new char[maxLength];
 
         return new(buffer[..WriteTrainCase(text, buffer)]);
     }
+
+    /// <summary>
+    ///     Whether a word starts at this character without a separator in front of it: at the second "S" of "ShelfSlot" and at the
+    ///     "S" of "HTTPServer". A capital after another one or after a digit only starts a word when a lower case letter follows:
+    ///     "ROUTINE" and "3D" are one word each.
+    /// </summary>
+    private static bool StartsWord(ReadOnlySpan<char> text, int index)
+        => index > 0 && char.IsUpper(text[index]) &&
+           (char.IsLower(text[index - 1]) ||
+            (char.IsLetterOrDigit(text[index - 1]) && index + 1 < text.Length && char.IsLower(text[index + 1])));
 
     private static int WriteCamelCase(ReadOnlySpan<char> text, Span<char> destination, bool upperFirst)
     {
@@ -333,11 +350,13 @@ public static partial class StringExtensions
         var pendingDelimiter = false;
         var wordStarted = false;
 
-        foreach (var character in text)
+        for (var index = 0; index < text.Length; index++)
         {
+            var character = text[index];
+
             if (char.IsLetterOrDigit(character))
             {
-                if (pendingDelimiter && wordStarted)
+                if (wordStarted && (pendingDelimiter || StartsWord(text, index)))
                 {
                     destination[written++] = delimiter;
                 }
@@ -372,11 +391,13 @@ public static partial class StringExtensions
         var pendingDelimiter = false;
         var startOfWord = true;
 
-        foreach (var character in text)
+        for (var index = 0; index < text.Length; index++)
         {
+            var character = text[index];
+
             if (char.IsLetterOrDigit(character))
             {
-                if (pendingDelimiter && !startOfWord)
+                if (!startOfWord && (pendingDelimiter || StartsWord(text, index)))
                 {
                     destination[written++] = '-';
                     startOfWord = true;
