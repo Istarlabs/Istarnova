@@ -55,4 +55,19 @@ public class FileExporterGeneratorTests
         table.Rows[0][SpecialCharacterExportRow.ColumnName].Should().Be("first");
         table.Rows[0][nameof(SpecialCharacterExportRow.Number)].Should().Be(7);
     }
+
+    [Fact]
+    public void ToDataTable_ShouldKeepAnArrayInOneCell_WhenItIsTheOnlyProperty()
+    {
+        // Arrange
+        string[] tags = ["first", "second"];
+
+        // Act
+        var table = ArrayExportRowFileExporter.ToDataTable([new() { Tags = tags }, new()]);
+
+        // Assert
+        table.Columns[0].DataType.Should().Be<string[]>();
+        table.Rows[0][0].Should().BeSameAs(tags);
+        table.Rows[1][0].Should().Be(DBNull.Value);
+    }
 }

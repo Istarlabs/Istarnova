@@ -207,23 +207,20 @@ public class FileExporterSourceGenerator : IIncrementalGenerator
             """);
     }
 
+    /// <summary>
+    ///     The type of the column, without its nullability: a DataColumn refuses <c>int?</c>, and <c>typeof</c> refuses <c>byte[]?</c>.
+    /// </summary>
     private static string GetUnderlyingType(ITypeSymbol type)
     {
-        if (type.OriginalDefinition.SpecialType != SpecialType.System_Nullable_T)
-        {
-            return type is { CanBeReferencedByName: true, IsValueType: false }
-                ? type.ToDisplayString().TrimEnd('?')
-                : type.ToDisplayString();
-        }
+        var underlyingType = type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T
+            ? ((INamedTypeSymbol)type).TypeArguments[0]
+            : type;
 
-        var nullableType = (INamedTypeSymbol)type;
-
-        return nullableType.TypeArguments[0].ToDisplayString();
+        return underlyingType.WithNullableAnnotation(NullableAnnotation.NotAnnotated).ToDisplayString();
     }
 
     private static bool IsNullableType(ITypeSymbol type)
-        => type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T ||
-           type is { CanBeReferencedByName: true, IsValueType: false };
+        => type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T || !type.IsValueType;
 
     #endregion
 
