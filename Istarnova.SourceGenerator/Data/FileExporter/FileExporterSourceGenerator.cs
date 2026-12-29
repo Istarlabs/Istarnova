@@ -191,7 +191,8 @@ public class FileExporterSourceGenerator : IIncrementalGenerator
             sb.AppendLine($"        table.Columns.Add({SymbolDisplay.FormatLiteral(property.ColumnName, true)}, typeof({property.UnderlyingType}));");
         }
 
-        var rowValues = classInfo.Properties.Select(property => property.IsNullable ? $"item.{property.Name} ?? default" : $"item.{property.Name}");
+        // Not "?? default": for an int? that is 0, and a missing value would be exported as a number.
+        var rowValues = classInfo.Properties.Select(property => property.IsNullable ? $"(object?)item.{property.Name} ?? DBNull.Value" : $"item.{property.Name}");
 
         sb.AppendLine($$"""
 
