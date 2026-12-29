@@ -11,6 +11,11 @@
     <PackageTags>extensions;source-generators;helpers;base45;localization;fontawesome</PackageTags>
   </PropertyGroup>
 
+  <!-- Source this library and its generator both compile; the generator cannot reference the library, which uses it itself. -->
+  <ItemGroup>
+    <Compile Include="..\Istarnova.Shared\**\*.cs" LinkBase="Shared" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="NetEscapades.EnumGenerators" Version="1.0.0-beta21" />
   </ItemGroup>
